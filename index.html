@@ -10,7 +10,6 @@
 </head>
 <body class="bg-body-tertiary d-flex flex-column min-vh-100">
 
-  <!-- ================= NAVBAR ================= -->
   <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top shadow-sm">
     <div class="container">
       <a class="navbar-brand d-flex align-items-center gap-2" href="#" data-view="home">
@@ -21,9 +20,7 @@
         </span>
       </a>
 
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-              data-bs-target="#navConteudo" aria-controls="navConteudo"
-              aria-expanded="false" aria-label="Alternar navegação">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navConteudo" aria-controls="navConteudo" aria-expanded="false" aria-label="Alternar navegação">
         <span class="navbar-toggler-icon"></span>
       </button>
 
@@ -39,7 +36,10 @@
             <button type="button" class="nav-link" data-view="login">Entrar</button>
           </li>
           <li class="nav-item" data-nav="area-usuario">
-            <button type="button" class="nav-link" data-view="area-usuario">Minha Área</button>
+            <button type="button" class="nav-link" data-view="area-usuario">Dashboard</button>
+          </li>
+          <li class="nav-item" data-nav="tarefas">
+            <button type="button" class="nav-link" data-view="tarefas">Minhas Tarefas</button>
           </li>
           <li class="nav-item" data-nav="meus-dados">
             <button type="button" class="nav-link" data-view="meus-dados">Meus Dados</button>
@@ -62,266 +62,279 @@
 
   <main class="container py-4 flex-grow-1">
 
-    <!-- =====================================================================
-         HOME (conteúdo dinâmico conforme sessão)
-         ===================================================================== -->
     <section id="view-home" class="view">
       <div class="home-hero text-center py-5 my-3">
         <div class="brand-logo-lg mx-auto mb-4" aria-hidden="true">TF</div>
         <h1 class="h2 fw-bold mb-2" id="home-titulo">Bem-vindo ao TaskFlow</h1>
-        <p class="text-body-secondary mb-4" id="home-subtitulo">
-          Organize suas tarefas de forma simples, clara e produtiva.
-        </p>
+        <p class="text-body-secondary mb-4" id="home-subtitulo">Organize suas tarefas de forma simples, clara e produtiva.</p>
         <div class="d-flex justify-content-center gap-2 flex-wrap" id="home-acoes"></div>
       </div>
     </section>
 
-    <!-- =====================================================================
-         CADASTRO PÚBLICO (sem login)
-         ===================================================================== -->
     <section id="view-cadastro-publico" class="view" hidden>
       <div class="row justify-content-center">
         <div class="col-lg-8 col-xl-7">
-
           <div class="mb-3 text-center">
             <h2 class="h4 mb-1">Criar conta</h2>
             <p class="text-body-secondary mb-0">Preencha os dados abaixo para se cadastrar no TaskFlow.</p>
           </div>
-
           <div class="card shadow-sm">
             <div class="card-body p-4">
               <form id="form-cadastro-publico" novalidate autocomplete="off">
-
                 <div class="row g-3">
-
                   <div class="col-12">
                     <label for="pub-nome" class="form-label">Nome completo <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="pub-nome" name="nome"
-                           maxlength="80" placeholder="Ex.: Maria Souza" autocomplete="name" />
+                    <input type="text" class="form-control" id="pub-nome" name="nome" maxlength="80" placeholder="Ex.: Maria Souza" autocomplete="name" />
                     <div class="invalid-feedback" data-error-for="nome"></div>
                   </div>
-
                   <div class="col-md-6">
                     <label for="pub-email" class="form-label">E-mail <span class="text-danger">*</span></label>
-                    <input type="email" class="form-control" id="pub-email" name="email"
-                           maxlength="120" placeholder="nome@dominio.com" autocomplete="email" />
+                    <input type="email" class="form-control" id="pub-email" name="email" maxlength="120" placeholder="nome@dominio.com" autocomplete="email" />
                     <div class="invalid-feedback" data-error-for="email"></div>
                   </div>
-
                   <div class="col-md-6">
                     <label for="pub-nascimento" class="form-label">Data de nascimento</label>
                     <input type="date" class="form-control" id="pub-nascimento" name="dataNascimento" />
                     <div class="invalid-feedback" data-error-for="dataNascimento"></div>
                   </div>
-
                   <div class="col-md-6">
                     <label for="pub-senha" class="form-label">Senha <span class="text-danger">*</span></label>
                     <div class="input-group">
-                      <input type="password" class="form-control" id="pub-senha" name="senha"
-                             maxlength="60" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" />
-                      <button type="button" class="btn btn-outline-secondary"
-                              data-toggle-senha="pub-senha" aria-label="Mostrar ou ocultar a senha">👁</button>
+                      <input type="password" class="form-control" id="pub-senha" name="senha" maxlength="60" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" />
+                      <button type="button" class="btn btn-outline-secondary" data-toggle-senha="pub-senha" aria-label="Mostrar ou ocultar a senha">👁</button>
                     </div>
-                    <div class="password-strength mt-2" id="pub-forca" data-nivel="0" aria-hidden="true">
-                      <span></span><span></span><span></span><span></span>
-                    </div>
-                    <small class="text-body-secondary d-block" id="pub-forca-texto">Força da senha</small>
-                    <small class="text-body-secondary d-block">Use ao menos 8 caracteres, combinando letras e números.</small>
                     <div class="invalid-feedback d-block" data-error-for="senha"></div>
                   </div>
-
                   <div class="col-md-6">
                     <label for="pub-confirmacao" class="form-label">Confirmar senha <span class="text-danger">*</span></label>
                     <div class="input-group">
-                      <input type="password" class="form-control" id="pub-confirmacao" name="confirmacaoSenha"
-                             maxlength="60" placeholder="Repita a senha" autocomplete="new-password" />
-                      <button type="button" class="btn btn-outline-secondary"
-                              data-toggle-senha="pub-confirmacao" aria-label="Mostrar ou ocultar a confirmação">👁</button>
+                      <input type="password" class="form-control" id="pub-confirmacao" name="confirmacaoSenha" maxlength="60" placeholder="Repita a senha" autocomplete="new-password" />
+                      <button type="button" class="btn btn-outline-secondary" data-toggle-senha="pub-confirmacao" aria-label="Mostrar ou ocultar a confirmação">👁</button>
                     </div>
                     <div class="invalid-feedback d-block" data-error-for="confirmacaoSenha"></div>
                   </div>
-
                 </div>
-
                 <div class="d-flex justify-content-between align-items-center gap-2 mt-4 flex-wrap">
-                  <button type="button" class="btn btn-link px-0 text-decoration-none" data-view="login">
-                    Já tenho conta — Entrar
-                  </button>
+                  <button type="button" class="btn btn-link px-0 text-decoration-none" data-view="login">Já tenho conta — Entrar</button>
                   <div class="d-flex gap-2">
                     <button type="button" class="btn btn-outline-secondary" data-view="home">Voltar</button>
                     <button type="submit" class="btn btn-primary">Cadastrar</button>
                   </div>
                 </div>
-
               </form>
             </div>
           </div>
-
         </div>
       </div>
     </section>
 
-    <!-- =====================================================================
-         LOGIN
-         ===================================================================== -->
     <section id="view-login" class="view" hidden>
       <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6 col-xl-5">
-
           <div class="mb-3 text-center">
             <h2 class="h4 mb-1">Entrar</h2>
             <p class="text-body-secondary mb-0">Acesse sua conta para continuar.</p>
           </div>
-
           <div class="card shadow-sm">
             <div class="card-body p-4">
               <form id="form-login" novalidate autocomplete="off">
-
                 <div class="mb-3">
                   <label for="login-email" class="form-label">E-mail <span class="text-danger">*</span></label>
-                  <input type="email" class="form-control" id="login-email" name="email"
-                         maxlength="120" placeholder="nome@dominio.com" autocomplete="email" />
+                  <input type="email" class="form-control" id="login-email" name="email" maxlength="120" placeholder="nome@dominio.com" autocomplete="email" />
                   <div class="invalid-feedback" data-error-for="email"></div>
                 </div>
-
                 <div class="mb-3">
                   <label for="login-senha" class="form-label">Senha <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <input type="password" class="form-control" id="login-senha" name="senha"
-                           maxlength="60" placeholder="Digite sua senha" autocomplete="current-password" />
-                    <button type="button" class="btn btn-outline-secondary"
-                            data-toggle-senha="login-senha" aria-label="Mostrar ou ocultar a senha">👁</button>
+                    <input type="password" class="form-control" id="login-senha" name="senha" maxlength="60" placeholder="Digite sua senha" autocomplete="current-password" />
+                    <button type="button" class="btn btn-outline-secondary" data-toggle-senha="login-senha" aria-label="Mostrar ou ocultar a senha">👁</button>
                   </div>
                   <div class="invalid-feedback d-block" data-error-for="senha"></div>
                 </div>
-
                 <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                  <button type="button" class="btn btn-link px-0 text-decoration-none" data-view="cadastro-publico">
-                    Não tenho conta — Cadastrar
-                  </button>
+                  <button type="button" class="btn btn-link px-0 text-decoration-none" data-view="cadastro-publico">Não tenho conta — Cadastrar</button>
                   <button type="submit" class="btn btn-primary px-4">Entrar</button>
                 </div>
-
               </form>
             </div>
           </div>
-
         </div>
       </div>
     </section>
 
-    <!-- =====================================================================
-         ÁREA DO USUÁRIO (perfil "Usuário")
-         ===================================================================== -->
     <section id="view-area-usuario" class="view" hidden>
-      <div class="row justify-content-center">
-        <div class="col-lg-8">
-          <div class="card shadow-sm">
-            <div class="card-body text-center py-5 px-4">
-              <div class="avatar avatar--lg mx-auto mb-3" id="area-avatar">?</div>
-              <h2 class="h4 mb-3">Olá, <span id="area-nome">Usuário</span>!</h2>
-              <p class="text-body-secondary mb-4">
-                Estamos preparando tudo para você. Em breve haverá novidades por aqui.
-              </p>
-              <button type="button" class="btn btn-outline-primary" data-view="meus-dados">
-                Editar meus dados
-              </button>
+      <div class="row mb-4">
+        <div class="col-12">
+          <h2 class="h4 mb-1">Olá, <span id="area-nome">Usuário</span>!</h2>
+          <p class="text-body-secondary">Aqui está o resumo do seu dia.</p>
+        </div>
+      </div>
+      
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card shadow-sm border-0 bg-primary text-white h-100">
+            <div class="card-body">
+              <h6 class="text-uppercase mb-1">Total de Tarefas</h6>
+              <h2 class="mb-0" id="dash-total">0</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm border-0 bg-warning text-dark h-100">
+            <div class="card-body">
+              <h6 class="text-uppercase mb-1">Pendentes / Em Andamento</h6>
+              <h2 class="mb-0" id="dash-pendentes">0</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm border-0 bg-success text-white h-100">
+            <div class="card-body">
+              <h6 class="text-uppercase mb-1">Concluídas</h6>
+              <h2 class="mb-0" id="dash-concluidas">0</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-12">
+          <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">⚠️ Lembretes: Tarefas a Vencer</h5>
+              <span class="badge bg-light text-danger">Próximos 3 dias</span>
+            </div>
+            <div class="card-body p-0">
+              <div id="lista-a-vencer" class="list-group list-group-flush"></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- =====================================================================
-         MEUS DADOS (perfil "Usuário")
-         ===================================================================== -->
+    <section id="view-tarefas" class="view" hidden>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="h4 mb-1">Minhas Tarefas</h2>
+          <p class="text-body-secondary mb-0">Gerencie suas atividades, prazos e categorias.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-nova-tarefa">
+          + Nova Tarefa
+        </button>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="row mb-3 g-2">
+            <div class="col-md-4">
+              <input type="search" class="form-control" id="busca-tarefa" placeholder="Buscar tarefa..." />
+            </div>
+            <div class="col-md-3">
+              <select class="form-select" id="filtro-status-tarefa">
+                <option value="todos">Todos os Status</option>
+                <option value="pendente">Pendente</option>
+                <option value="em_andamento">Em Andamento</option>
+                <option value="concluida">Concluída</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <select class="form-select" id="filtro-prioridade-tarefa">
+                <option value="todos">Todas as Prioridades</option>
+                <option value="alta">Alta</option>
+                <option value="media">Média</option>
+                <option value="baixa">Baixa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive border rounded">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">Status</th>
+                  <th scope="col">Tarefa</th>
+                  <th scope="col">Categoria</th>
+                  <th scope="col">Prioridade</th>
+                  <th scope="col">Prazo</th>
+                  <th scope="col" class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-tarefas"></tbody>
+            </table>
+          </div>
+          <div id="estado-vazio-tarefas" class="text-center py-5" hidden>
+            <div class="fs-1" aria-hidden="true">📝</div>
+            <p class="fw-semibold mb-1">Nenhuma tarefa encontrada.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="view-meus-dados" class="view" hidden>
       <div class="mb-3">
         <h2 class="h4 mb-1">Meus Dados</h2>
         <p class="text-body-secondary mb-0">Atualize suas informações pessoais e altere sua senha.</p>
       </div>
-
       <div class="row g-3">
         <div class="col-lg-6">
           <div class="card shadow-sm h-100">
             <div class="card-body">
               <h3 class="h6 text-uppercase text-body-secondary mb-3">Dados pessoais</h3>
               <form id="form-meus-dados" novalidate autocomplete="off">
-
                 <div class="mb-3">
                   <label for="md-nome" class="form-label">Nome completo <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" id="md-nome" name="nome" maxlength="80" />
                   <div class="invalid-feedback" data-error-for="nome"></div>
                 </div>
-
                 <div class="mb-3">
                   <label for="md-email" class="form-label">E-mail <span class="text-danger">*</span></label>
                   <input type="email" class="form-control" id="md-email" name="email" maxlength="120" />
                   <div class="invalid-feedback" data-error-for="email"></div>
                 </div>
-
                 <div class="mb-3">
                   <label for="md-nascimento" class="form-label">Data de nascimento</label>
                   <input type="date" class="form-control" id="md-nascimento" name="dataNascimento" />
                   <div class="invalid-feedback" data-error-for="dataNascimento"></div>
                 </div>
-
                 <div class="d-flex justify-content-end">
                   <button type="submit" class="btn btn-primary">Salvar dados</button>
                 </div>
-
               </form>
             </div>
           </div>
         </div>
-
         <div class="col-lg-6">
           <div class="card shadow-sm h-100">
             <div class="card-body">
               <h3 class="h6 text-uppercase text-body-secondary mb-3">Alterar senha</h3>
               <form id="form-alterar-senha" novalidate autocomplete="off">
-
                 <div class="mb-3">
                   <label for="md-senha-atual" class="form-label">Senha atual <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <input type="password" class="form-control" id="md-senha-atual" name="senhaAtual"
-                           maxlength="60" autocomplete="current-password" />
-                    <button type="button" class="btn btn-outline-secondary"
-                            data-toggle-senha="md-senha-atual" aria-label="Mostrar ou ocultar a senha">👁</button>
+                    <input type="password" class="form-control" id="md-senha-atual" name="senhaAtual" maxlength="60" autocomplete="current-password" />
+                    <button type="button" class="btn btn-outline-secondary" data-toggle-senha="md-senha-atual" aria-label="Mostrar ou ocultar a senha">👁</button>
                   </div>
                   <div class="invalid-feedback d-block" data-error-for="senhaAtual"></div>
                 </div>
-
                 <div class="mb-3">
                   <label for="md-senha-nova" class="form-label">Nova senha <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <input type="password" class="form-control" id="md-senha-nova" name="senhaNova"
-                           maxlength="60" autocomplete="new-password" />
-                    <button type="button" class="btn btn-outline-secondary"
-                            data-toggle-senha="md-senha-nova" aria-label="Mostrar ou ocultar a nova senha">👁</button>
+                    <input type="password" class="form-control" id="md-senha-nova" name="senhaNova" maxlength="60" autocomplete="new-password" />
+                    <button type="button" class="btn btn-outline-secondary" data-toggle-senha="md-senha-nova" aria-label="Mostrar ou ocultar a nova senha">👁</button>
                   </div>
-                  <div class="password-strength mt-2" id="md-forca" data-nivel="0" aria-hidden="true">
-                    <span></span><span></span><span></span><span></span>
-                  </div>
-                  <small class="text-body-secondary d-block" id="md-forca-texto">Força da senha</small>
                   <div class="invalid-feedback d-block" data-error-for="senhaNova"></div>
                 </div>
-
                 <div class="mb-3">
                   <label for="md-senha-confirmar" class="form-label">Confirmar nova senha <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <input type="password" class="form-control" id="md-senha-confirmar" name="confirmacaoNova"
-                           maxlength="60" autocomplete="new-password" />
-                    <button type="button" class="btn btn-outline-secondary"
-                            data-toggle-senha="md-senha-confirmar" aria-label="Mostrar ou ocultar a confirmação">👁</button>
+                    <input type="password" class="form-control" id="md-senha-confirmar" name="confirmacaoNova" maxlength="60" autocomplete="new-password" />
+                    <button type="button" class="btn btn-outline-secondary" data-toggle-senha="md-senha-confirmar" aria-label="Mostrar ou ocultar a confirmação">👁</button>
                   </div>
                   <div class="invalid-feedback d-block" data-error-for="confirmacaoNova"></div>
                 </div>
-
                 <div class="d-flex justify-content-end">
                   <button type="submit" class="btn btn-primary">Alterar senha</button>
                 </div>
-
               </form>
             </div>
           </div>
@@ -329,122 +342,86 @@
       </div>
     </section>
 
-    <!-- =====================================================================
-         CADASTRO DE USUÁRIOS (somente Administrador)
-         ===================================================================== -->
     <section id="view-cadastro" class="view" hidden>
       <div class="mb-3">
         <h2 class="h4 mb-1">Cadastro de Usuários</h2>
         <p class="text-body-secondary mb-0">Crie novas contas de acesso ao TaskFlow.</p>
       </div>
-
       <div class="card shadow-sm">
         <div class="card-body">
           <form id="form-cadastro" novalidate autocomplete="off">
-
             <div class="row g-3">
-
               <div class="col-12">
                 <label for="cad-nome" class="form-label">Nome completo <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" id="cad-nome" name="nome"
-                       maxlength="80" placeholder="Ex.: Maria Souza" autocomplete="off" />
+                <input type="text" class="form-control" id="cad-nome" name="nome" maxlength="80" placeholder="Ex.: Maria Souza" autocomplete="off" />
                 <div class="invalid-feedback" data-error-for="nome"></div>
               </div>
-
               <div class="col-md-6">
                 <label for="cad-email" class="form-label">E-mail <span class="text-danger">*</span></label>
-                <input type="email" class="form-control" id="cad-email" name="email"
-                       maxlength="120" placeholder="nome@dominio.com" autocomplete="off" />
+                <input type="email" class="form-control" id="cad-email" name="email" maxlength="120" placeholder="nome@dominio.com" autocomplete="off" />
                 <div class="invalid-feedback" data-error-for="email"></div>
               </div>
-
               <div class="col-md-6">
                 <label for="cad-nascimento" class="form-label">Data de nascimento</label>
                 <input type="date" class="form-control" id="cad-nascimento" name="dataNascimento" />
                 <div class="invalid-feedback" data-error-for="dataNascimento"></div>
               </div>
-
               <div class="col-md-6">
                 <label for="cad-senha" class="form-label">Senha <span class="text-danger">*</span></label>
                 <div class="input-group">
-                  <input type="password" class="form-control" id="cad-senha" name="senha"
-                         maxlength="60" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" />
-                  <button type="button" class="btn btn-outline-secondary"
-                          data-toggle-senha="cad-senha" aria-label="Mostrar ou ocultar a senha">👁</button>
+                  <input type="password" class="form-control" id="cad-senha" name="senha" maxlength="60" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" />
+                  <button type="button" class="btn btn-outline-secondary" data-toggle-senha="cad-senha" aria-label="Mostrar ou ocultar a senha">👁</button>
                 </div>
-                <div class="password-strength mt-2" id="cad-forca" data-nivel="0" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span>
-                </div>
-                <small class="text-body-secondary d-block" id="cad-forca-texto">Força da senha</small>
-                <small class="text-body-secondary d-block">Use ao menos 8 caracteres, combinando letras e números.</small>
                 <div class="invalid-feedback d-block" data-error-for="senha"></div>
               </div>
-
               <div class="col-md-6">
                 <label for="cad-confirmacao" class="form-label">Confirmar senha <span class="text-danger">*</span></label>
                 <div class="input-group">
-                  <input type="password" class="form-control" id="cad-confirmacao" name="confirmacaoSenha"
-                         maxlength="60" placeholder="Repita a senha" autocomplete="new-password" />
-                  <button type="button" class="btn btn-outline-secondary"
-                          data-toggle-senha="cad-confirmacao" aria-label="Mostrar ou ocultar a confirmação">👁</button>
+                  <input type="password" class="form-control" id="cad-confirmacao" name="confirmacaoSenha" maxlength="60" placeholder="Repita a senha" autocomplete="new-password" />
+                  <button type="button" class="btn btn-outline-secondary" data-toggle-senha="cad-confirmacao" aria-label="Mostrar ou ocultar a confirmação">👁</button>
                 </div>
                 <div class="invalid-feedback d-block" data-error-for="confirmacaoSenha"></div>
               </div>
-
               <div class="col-md-6">
                 <label for="cad-perfil" class="form-label">Perfil de acesso <span class="text-danger">*</span></label>
                 <select class="form-select" id="cad-perfil" name="perfil"></select>
                 <div class="invalid-feedback" data-error-for="perfil"></div>
               </div>
-
               <div class="col-md-6">
                 <label for="cad-status" class="form-label">Status <span class="text-danger">*</span></label>
                 <select class="form-select" id="cad-status" name="status"></select>
                 <div class="invalid-feedback" data-error-for="status"></div>
               </div>
-
             </div>
-
             <div class="d-flex justify-content-end gap-2 mt-4 flex-wrap">
               <button type="reset" class="btn btn-outline-secondary" id="btn-limpar-cadastro">Limpar formulário</button>
               <button type="submit" class="btn btn-primary">Cadastrar usuário</button>
             </div>
-
           </form>
         </div>
       </div>
     </section>
 
-    <!-- =====================================================================
-         GERENCIAMENTO DE USUÁRIOS (somente Administrador)
-         ===================================================================== -->
     <section id="view-gerenciamento" class="view" hidden>
       <div class="mb-3">
         <h2 class="h4 mb-1">Gerenciamento de Usuários</h2>
         <p class="text-body-secondary mb-0">Consulte, edite e remova os usuários cadastrados.</p>
       </div>
-
       <div class="card shadow-sm mb-3">
         <div class="card-body">
           <div class="row g-2 align-items-center">
-
             <div class="col-lg-5 col-md-12">
               <div class="input-group">
                 <span class="input-group-text" aria-hidden="true">🔎</span>
-                <input type="search" class="form-control" id="busca"
-                       placeholder="Buscar por nome ou e-mail..."
-                       aria-label="Buscar usuários" />
+                <input type="search" class="form-control" id="busca" placeholder="Buscar por nome ou e-mail..." aria-label="Buscar usuários" />
               </div>
             </div>
-
             <div class="col-lg-2 col-md-4 col-6">
               <select class="form-select" id="filtro-perfil" aria-label="Filtrar por perfil"></select>
             </div>
-
             <div class="col-lg-2 col-md-4 col-6">
               <select class="form-select" id="filtro-status" aria-label="Filtrar por status"></select>
             </div>
-
             <div class="col-lg-3 col-md-4">
               <select class="form-select" id="ordenacao" aria-label="Ordenar lista">
                 <option value="recentes">Mais recentes</option>
@@ -453,18 +430,15 @@
                 <option value="nome-desc">Nome (Z–A)</option>
               </select>
             </div>
-
           </div>
         </div>
       </div>
 
       <div class="card shadow-sm">
         <div class="card-body">
-
           <div class="d-flex justify-content-between align-items-center mb-3">
             <span id="contador" class="text-body-secondary small fw-semibold">0 usuários</span>
           </div>
-
           <div class="table-responsive border rounded">
             <table class="table table-hover align-middle mb-0">
               <thead class="table-light">
@@ -481,12 +455,10 @@
               <tbody id="tbody-usuarios"></tbody>
             </table>
           </div>
-
           <div id="estado-vazio" class="text-center py-5" hidden>
             <div class="fs-1" aria-hidden="true">🗂️</div>
             <p class="fw-semibold mb-1">Nenhum usuário cadastrado até o momento.</p>
           </div>
-
         </div>
       </div>
     </section>
@@ -497,7 +469,93 @@
     TaskFlow — Sistema Lista de Tarefas
   </footer>
 
-  <!-- ================= MODAL: EDITAR USUÁRIO (admin) ================= -->
+  <div class="modal fade" id="modal-tarefa" tabindex="-1" aria-labelledby="tarefa-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="tarefa-titulo">Nova Tarefa</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <form id="form-tarefa" novalidate autocomplete="off">
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="tar-titulo" class="form-label">Título <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="tar-titulo" name="titulo" maxlength="100" required />
+                <div class="invalid-feedback" data-error-for="titulo"></div>
+              </div>
+              <div class="col-12">
+                <label for="tar-desc" class="form-label">Descrição</label>
+                <textarea class="form-control" id="tar-desc" name="descricao" rows="2" maxlength="500"></textarea>
+              </div>
+              <div class="col-md-6">
+                <label for="tar-categoria" class="form-label">Categoria</label>
+                <div class="input-group">
+                  <select class="form-select" id="tar-categoria" name="categoria_id"></select>
+                  <button class="btn btn-outline-secondary" type="button" id="btn-nova-categoria" title="Nova Categoria">+</button>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="tar-prioridade" class="form-label">Prioridade <span class="text-danger">*</span></label>
+                <select class="form-select" id="tar-prioridade" name="prioridade">
+                  <option value="baixa">Baixa</option>
+                  <option value="media" selected>Média</option>
+                  <option value="alta">Alta</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="tar-prazo" class="form-label">Prazo</label>
+                <input type="date" class="form-control" id="tar-prazo" name="prazo" />
+              </div>
+              <div class="col-md-6">
+                <label for="tar-status" class="form-label">Status <span class="text-danger">*</span></label>
+                <select class="form-select" id="tar-status" name="status">
+                  <option value="pendente">Pendente</option>
+                  <option value="em_andamento">Em Andamento</option>
+                  <option value="concluida">Concluída</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="tar-tempo" class="form-label">Tempo dedicado (minutos)</label>
+                <input type="number" class="form-control" id="tar-tempo" name="tempo_minutos" min="0" value="0" />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar Tarefa</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-categoria" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Nova Categoria</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <form id="form-categoria">
+          <div class="modal-body">
+            <div class="mb-2">
+              <label class="form-label">Nome</label>
+              <input type="text" class="form-control" id="cat-nome" required maxlength="30" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Cor</label>
+              <input type="color" class="form-control form-control-color w-100" id="cat-cor" value="#0d6efd" />
+            </div>
+          </div>
+          <div class="modal-footer p-2">
+            <button type="submit" class="btn btn-primary w-100">Criar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade" id="modal-edicao" tabindex="-1" aria-labelledby="edicao-titulo" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
       <div class="modal-content">
@@ -505,57 +563,45 @@
           <h5 class="modal-title" id="edicao-titulo">Editar usuário</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
         </div>
-
         <form id="form-edicao" novalidate autocomplete="off">
           <div class="modal-body">
             <p class="text-body-secondary small border-bottom pb-2 mb-3" id="edicao-identificador"></p>
-
             <div class="row g-3">
               <div class="col-12">
                 <label for="edi-nome" class="form-label">Nome completo <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" id="edi-nome" name="nome" maxlength="80" />
                 <div class="invalid-feedback" data-error-for="nome"></div>
               </div>
-
               <div class="col-md-6">
                 <label for="edi-email" class="form-label">E-mail <span class="text-danger">*</span></label>
                 <input type="email" class="form-control" id="edi-email" name="email" maxlength="120" />
                 <div class="invalid-feedback" data-error-for="email"></div>
               </div>
-
               <div class="col-md-6">
                 <label for="edi-nascimento" class="form-label">Data de nascimento</label>
                 <input type="date" class="form-control" id="edi-nascimento" name="dataNascimento" />
                 <div class="invalid-feedback" data-error-for="dataNascimento"></div>
               </div>
-
               <div class="col-md-6">
                 <label for="edi-perfil" class="form-label">Perfil de acesso <span class="text-danger">*</span></label>
                 <select class="form-select" id="edi-perfil" name="perfil"></select>
                 <div class="invalid-feedback" data-error-for="perfil"></div>
               </div>
-
               <div class="col-md-6">
                 <label for="edi-status" class="form-label">Status <span class="text-danger">*</span></label>
                 <select class="form-select" id="edi-status" name="status"></select>
                 <div class="invalid-feedback" data-error-for="status"></div>
               </div>
-
               <div class="col-12">
                 <label for="edi-senha" class="form-label">Nova senha</label>
                 <div class="input-group">
-                  <input type="password" class="form-control" id="edi-senha" name="senha"
-                         maxlength="60" placeholder="Deixe em branco para manter a senha atual"
-                         autocomplete="new-password" />
-                  <button type="button" class="btn btn-outline-secondary"
-                          data-toggle-senha="edi-senha" aria-label="Mostrar ou ocultar a senha">👁</button>
+                  <input type="password" class="form-control" id="edi-senha" name="senha" maxlength="60" placeholder="Deixe em branco para manter a senha atual" autocomplete="new-password" />
+                  <button type="button" class="btn btn-outline-secondary" data-toggle-senha="edi-senha" aria-label="Mostrar ou ocultar a senha">👁</button>
                 </div>
-                <small class="text-body-secondary d-block">Preencha apenas se desejar redefinir a senha do usuário.</small>
                 <div class="invalid-feedback d-block" data-error-for="senha"></div>
               </div>
             </div>
           </div>
-
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
             <button type="submit" class="btn btn-primary">Salvar alterações</button>
@@ -565,7 +611,6 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: CONSULTAR USUÁRIO ================= -->
   <div class="modal fade" id="modal-detalhe" tabindex="-1" aria-labelledby="detalhe-titulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
@@ -582,7 +627,6 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: CONFIRMAR EXCLUSÃO ================= -->
   <div class="modal fade" id="modal-confirmar" tabindex="-1" aria-labelledby="confirmar-titulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
@@ -591,7 +635,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
         </div>
         <div class="modal-body">
-          <p id="confirmar-texto" class="mb-2">Deseja realmente excluir este usuário?</p>
+          <p id="confirmar-texto" class="mb-2">Deseja realmente excluir este registro?</p>
           <p class="text-danger small mb-0">Esta ação é permanente e não poderá ser desfeita.</p>
         </div>
         <div class="modal-footer">
@@ -602,10 +646,7 @@
     </div>
   </div>
 
-  <!-- ================= TOASTS ================= -->
-  <div id="toast-area"
-       class="toast-container position-fixed bottom-0 end-0 p-3"
-       aria-live="polite" aria-atomic="true"></div>
+  <div id="toast-area" class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="script.js"></script>
