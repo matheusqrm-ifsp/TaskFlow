@@ -1,13 +1,8 @@
 (function () {
   'use strict';
 
-  /* ----------------------------------------------------------------
-     CONSTANTES
-     ---------------------------------------------------------------- */
-  const STORAGE_KEY = 'taskflow_usuarios_v1';
   const SESSION_KEY = 'taskflow_sessao_v1';
-  const SEED_KEY    = 'taskflow_seed_v1';
-
+  
   const PERFIS = [
     { valor: 'usuario', rotulo: 'Usuário' },
     { valor: 'admin',   rotulo: 'Administrador' }
@@ -18,20 +13,14 @@
     { valor: 'inativo', rotulo: 'Inativo' }
   ];
 
-  /* ----------------------------------------------------------------
-     ESTADO
-     ---------------------------------------------------------------- */
-  let usuarios       = [];
-  let sessao         = null;
-  let idEmEdicao     = null;
-  let idParaExcluir  = null;
+  let usuarios = [];
+  let sessao = null;
+  let idEmEdicao = null;
+  let idParaExcluir = null;
   let idDetalheAtual = null;
 
   const filtros = { busca: '', perfil: 'todos', status: 'todos', ordem: 'recentes' };
 
-  /* ----------------------------------------------------------------
-     DOM
-     ---------------------------------------------------------------- */
   const $  = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
 
@@ -57,23 +46,6 @@
   const selectOrdenacao    = $('#ordenacao');
 
   let modalEdicao, modalDetalhe, modalConfirmar;
-
-  /* ----------------------------------------------------------------
-     UTILITÁRIOS
-     ---------------------------------------------------------------- */
-  const gerarId = () =>
-    'USR-' + Date.now().toString(36).toUpperCase() +
-    '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-
-  /** Hash simples para não armazenar a senha em texto puro no navegador. */
-  function hashSenha(senha) {
-    let hash = 5381;
-    for (let i = 0; i < senha.length; i++) {
-      hash = ((hash << 5) + hash) + senha.charCodeAt(i);
-      hash |= 0;
-    }
-    return 'h$' + Math.abs(hash).toString(16).padStart(8, '0') + '$' + senha.length;
-  }
 
   function iniciais(nome) {
     const partes = nome.trim().split(/\s+/).filter(Boolean);
@@ -103,76 +75,20 @@
   const rotuloPerfil = (v) => (PERFIS.find(x => x.valor === v) || {}).rotulo || v;
   const rotuloStatus = (v) => (STATUS.find(x => x.valor === v) || {}).rotulo || v;
 
-  /* ----------------------------------------------------------------
-     PERSISTÊNCIA
-     ---------------------------------------------------------------- */
-  function carregarUsuarios() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      usuarios = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(usuarios)) usuarios = [];
-    } catch (e) {
-      console.warn('Falha ao carregar usuários:', e);
-      usuarios = [];
-    }
-  }
-
-  function salvarUsuarios() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(usuarios)); }
-    catch (e) {
-      console.warn('Falha ao salvar usuários:', e);
-      toast('erro', 'Não foi possível salvar os dados.');
-    }
-  }
-
   function carregarSessao() {
     try {
-      const raw = localStorage.getItem(SESSION_KEY);
+      const raw = sessionStorage.getItem(SESSION_KEY);
       sessao = raw ? JSON.parse(raw) : null;
-      if (sessao && !usuarios.some(u => u.id === sessao.id)) {
-        sessao = null;
-        localStorage.removeItem(SESSION_KEY);
-      }
     } catch {
       sessao = null;
     }
   }
 
   function salvarSessao() {
-    if (sessao) localStorage.setItem(SESSION_KEY, JSON.stringify(sessao));
-    else        localStorage.removeItem(SESSION_KEY);
+    if (sessao) sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessao));
+    else        sessionStorage.removeItem(SESSION_KEY);
   }
 
-  /* ----------------------------------------------------------------
-     SEED — Administrador inicial
-     ---------------------------------------------------------------- */
-  function semearAdministrador() {
-    if (localStorage.getItem(SEED_KEY)) return;
-
-    const emailAdmin = 'matheusqrm@gmail.com';
-    const jaExiste = usuarios.some(u => u.email.toLowerCase() === emailAdmin);
-
-    if (!jaExiste) {
-      usuarios.push({
-        id: gerarId(),
-        nome: 'Matheus Queiroz Ribeiro Moraes',
-        email: emailAdmin,
-        dataNascimento: '1995-03-08',
-        senhaHash: hashSenha('Matheus123456#'),
-        perfil: 'admin',
-        status: 'ativo',
-        criadoEm: new Date().toISOString(),
-        atualizadoEm: new Date().toISOString()
-      });
-      salvarUsuarios();
-    }
-
-    localStorage.setItem(SEED_KEY, '1');
-  }
-
-  /* ----------------------------------------------------------------
-     TOASTS
-     ---------------------------------------------------------------- */
   function toast(tipo, mensagem, detalhe) {
     const cores  = { sucesso: 'text-bg-success', erro: 'text-bg-danger', aviso: 'text-bg-warning', info: 'text-bg-info' };
     const icones = { sucesso: '✅', erro: '⛔', aviso: '⚠️', info: 'ℹ️' };
@@ -196,9 +112,6 @@
     el.addEventListener('hidden.bs.toast', () => el.remove());
   }
 
-  /* ----------------------------------------------------------------
-     SELECTS
-     ---------------------------------------------------------------- */
   function popularSelect(select, opcoes, incluirTodos, placeholder) {
     if (!select) return;
     const valorAtual = select.value;
@@ -234,9 +147,6 @@
     selectFiltroStatus.value = 'todos';
   }
 
-  /* ----------------------------------------------------------------
-     VALIDAÇÃO
-     ---------------------------------------------------------------- */
   const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const REGEX_NOME  = /^[A-Za-zÀ-ÖØ-öø-ÿ' ]+$/;
 
@@ -302,9 +212,6 @@
     return valor ? true : exibirErro(form, campo, msg);
   }
 
-  /* ----------------------------------------------------------------
-     FORÇA DA SENHA
-     ---------------------------------------------------------------- */
   function calcularForca(senha) {
     let p = 0;
     if (senha.length >= 8) p++;
@@ -335,9 +242,6 @@
       (nivel <= 1 ? 'text-danger' : nivel === 2 ? 'text-warning' : nivel === 3 ? 'text-warning' : 'text-success');
   }
 
-  /* ----------------------------------------------------------------
-     HOME DINÂMICA
-     ---------------------------------------------------------------- */
   function renderizarHome() {
     const titulo = $('#home-titulo');
     const sub    = $('#home-subtitulo');
@@ -370,14 +274,10 @@
     }
   }
 
-  /* ----------------------------------------------------------------
-     NAVEGAÇÃO / SESSÃO
-     ---------------------------------------------------------------- */
   function atualizarNav() {
     const logado  = !!sessao;
     const isAdmin = logado && sessao.perfil === 'admin';
 
-    /* Itens de navegação visíveis conforme o estado da sessão */
     $$('[data-nav]').forEach(el => {
       const nav = el.dataset.nav;
       let visivel = false;
@@ -392,7 +292,6 @@
       el.classList.toggle('d-none', !visivel);
     });
 
-    /* Bloco de sessão (nome + botão Sair) — mostra apenas quando logado */
     const navSessao = $('#nav-sessao');
     if (logado) {
       navSessao.classList.remove('d-none');
@@ -404,10 +303,8 @@
       $('#nav-username').textContent = '';
     }
 
-    /* Conteúdo da home é reescrito conforme a sessão */
     renderizarHome();
 
-    /* Estado ativo do botão correspondente à view atual */
     $$('.nav-link').forEach(b => b.classList.remove('active'));
     const atual = document.querySelector('.view:not([hidden])');
     if (atual) {
@@ -416,13 +313,11 @@
     }
   }
 
-  function trocarView(nome) {
-    /* Usuário logado não pode acessar telas públicas de autenticação */
+  async function trocarView(nome) {
     if (sessao && ['login', 'cadastro-publico'].includes(nome)) {
       nome = sessao.perfil === 'admin' ? 'gerenciamento' : 'area-usuario';
     }
 
-    /* Cadastro e Gerenciamento são exclusivos do Administrador */
     if (['cadastro', 'gerenciamento'].includes(nome)) {
       if (!sessao || sessao.perfil !== 'admin') {
         toast('erro', 'Acesso restrito a administradores.');
@@ -430,12 +325,10 @@
       }
     }
 
-    /* Área do usuário e Meus Dados exigem login */
     if (['area-usuario', 'meus-dados'].includes(nome) && !sessao) {
       nome = 'login';
     }
 
-    /* Meus Dados é específico do perfil "Usuário" */
     if (nome === 'meus-dados' && sessao && sessao.perfil === 'admin') {
       nome = 'gerenciamento';
     }
@@ -445,9 +338,11 @@
       v.hidden = !ativa;
     });
 
-    /* Hooks de carregamento */
-    if (nome === 'meus-dados') carregarMeusDados();
-    if (nome === 'gerenciamento') renderizarTabela();
+    if (nome === 'meus-dados') await carregarMeusDados();
+    if (nome === 'gerenciamento') {
+      await carregarUsuarios();
+      renderizarTabela();
+    }
 
     atualizarNav();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -475,10 +370,7 @@
     toast('info', 'Você saiu da sua conta.');
   }
 
-  /* ----------------------------------------------------------------
-     CADASTRO PÚBLICO — sempre perfil "Usuário" / status "Ativo"
-     ---------------------------------------------------------------- */
-  function submeterCadastroPublico(e) {
+  async function submeterCadastroPublico(e) {
     e.preventDefault();
     limparErros(formCadastroPublico);
 
@@ -498,35 +390,40 @@
       return;
     }
 
-    usuarios.push({
-      id: gerarId(),
-      nome: nome.value.trim(),
-      email: email.value.trim().toLowerCase(),
-      dataNascimento: dataNascimento.value || '',
-      senhaHash: hashSenha(senha.value),
-      perfil: 'usuario',
-      status: 'ativo',
-      criadoEm: new Date().toISOString(),
-      atualizadoEm: new Date().toISOString()
-    });
+    try {
+      const resposta = await fetch('/api/registrar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nome: nome.value.trim(),
+          email: email.value.trim().toLowerCase(),
+          dataNascimento: dataNascimento.value,
+          senha: senha.value
+        })
+      });
 
-    salvarUsuarios();
-    formCadastroPublico.reset();
-    atualizarForca('pub-senha', 'pub-forca', 'pub-forca-texto');
-    limparErros(formCadastroPublico);
+      const dados = await resposta.json();
 
-    toast('sucesso', 'Cadastro realizado!', 'Agora faça login para acessar o sistema.');
-    trocarView('login');
+      if (!resposta.ok) {
+        toast('erro', dados.erro || 'Erro ao cadastrar.');
+        return;
+      }
 
-    /* Pré-preenche o e-mail no login */
-    $('#login-email').value = email.value.trim().toLowerCase();
-    $('#login-senha').focus();
+      formCadastroPublico.reset();
+      atualizarForca('pub-senha', 'pub-forca', 'pub-forca-texto');
+      limparErros(formCadastroPublico);
+
+      toast('sucesso', 'Cadastro realizado!', 'Agora faça login para acessar o sistema.');
+      trocarView('login');
+
+      $('#login-email').value = email.value.trim().toLowerCase();
+      $('#login-senha').focus();
+    } catch (erro) {
+      toast('erro', 'Erro de conexão com o servidor.');
+    }
   }
 
-  /* ----------------------------------------------------------------
-     CADASTRO (ADMIN)
-     ---------------------------------------------------------------- */
-  function submeterCadastroAdmin(e) {
+  async function submeterCadastroAdmin(e) {
     e.preventDefault();
     limparErros(formCadastro);
 
@@ -548,33 +445,40 @@
       return;
     }
 
-    const novo = {
-      id: gerarId(),
-      nome: nome.value.trim(),
-      email: email.value.trim().toLowerCase(),
-      dataNascimento: dataNascimento.value || '',
-      senhaHash: hashSenha(senha.value),
-      perfil: perfil.value,
-      status: status.value,
-      criadoEm: new Date().toISOString(),
-      atualizadoEm: new Date().toISOString()
-    };
+    try {
+      const resposta = await fetch('/api/usuarios', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nome: nome.value.trim(),
+          email: email.value.trim().toLowerCase(),
+          dataNascimento: dataNascimento.value,
+          senha: senha.value,
+          perfil: perfil.value,
+          status: status.value
+        })
+      });
 
-    usuarios.push(novo);
-    salvarUsuarios();
+      const dados = await resposta.json();
 
-    formCadastro.reset();
-    atualizarForca('cad-senha', 'cad-forca', 'cad-forca-texto');
-    limparErros(formCadastro);
+      if (!resposta.ok) {
+        toast('erro', dados.erro || 'Erro ao cadastrar.');
+        return;
+      }
 
-    toast('sucesso', 'Usuário cadastrado com sucesso!', novo.nome);
-    renderizarTabela();
+      formCadastro.reset();
+      atualizarForca('cad-senha', 'cad-forca', 'cad-forca-texto');
+      limparErros(formCadastro);
+
+      toast('sucesso', 'Usuário cadastrado com sucesso!');
+      await carregarUsuarios();
+      renderizarTabela();
+    } catch (erro) {
+      toast('erro', 'Erro de conexão com o servidor.');
+    }
   }
 
-  /* ----------------------------------------------------------------
-     LOGIN
-     ---------------------------------------------------------------- */
-  function submeterLogin(e) {
+  async function submeterLogin(e) {
     e.preventDefault();
     limparErros(formLogin);
 
@@ -589,46 +493,55 @@
 
     if (!valido) return;
 
-    const usuario = usuarios.find(u => u.email.toLowerCase() === email);
-    const senhaOk = usuario && usuario.senhaHash === hashSenha(senha);
+    try {
+      const resposta = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha })
+      });
 
-    if (!usuario || !senhaOk) {
-      exibirErro(formLogin, 'senha', 'E-mail ou senha inválidos.');
-      toast('erro', 'Não foi possível entrar.', 'Verifique suas credenciais.');
-      return;
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        exibirErro(formLogin, 'senha', dados.erro);
+        toast('erro', 'Não foi possível entrar.');
+        return;
+      }
+
+      formLogin.reset();
+      limparErros(formLogin);
+      abrirSessao(dados.usuario);
+      toast('sucesso', 'Bem-vindo(a), ' + dados.usuario.nome.split(' ')[0] + '!');
+    } catch (erro) {
+      toast('erro', 'Erro de conexão com o servidor.');
     }
-
-    if (usuario.status === 'inativo') {
-      toast('erro', 'Conta inativa.', 'Entre em contato com o administrador.');
-      return;
-    }
-
-    formLogin.reset();
-    limparErros(formLogin);
-    abrirSessao(usuario);
-    toast('sucesso', 'Bem-vindo(a), ' + usuario.nome.split(' ')[0] + '!');
   }
 
-  /* ----------------------------------------------------------------
-     MEUS DADOS
-     ---------------------------------------------------------------- */
-  function carregarMeusDados() {
+  async function carregarMeusDados() {
     if (!sessao) return;
-    const u = usuarios.find(x => x.id === sessao.id);
-    if (!u) return;
+    
+    try {
+      const resposta = await fetch('/api/usuarios/' + sessao.id);
+      if (!resposta.ok) return;
+      
+      const dados = await resposta.json();
+      const u = dados.usuario;
 
-    limparErros(formMeusDados);
-    limparErros(formAlterarSenha);
+      limparErros(formMeusDados);
+      limparErros(formAlterarSenha);
 
-    formMeusDados.nome.value           = u.nome;
-    formMeusDados.email.value          = u.email;
-    formMeusDados.dataNascimento.value = u.dataNascimento || '';
+      formMeusDados.nome.value           = u.nome;
+      formMeusDados.email.value          = u.email;
+      formMeusDados.dataNascimento.value = u.dataNascimento || '';
 
-    formAlterarSenha.reset();
-    atualizarForca('md-senha-nova', 'md-forca', 'md-forca-texto');
+      formAlterarSenha.reset();
+      atualizarForca('md-senha-nova', 'md-forca', 'md-forca-texto');
+    } catch (erro) {
+      toast('erro', 'Erro ao carregar dados.');
+    }
   }
 
-  function submeterMeusDados(e) {
+  async function submeterMeusDados(e) {
     e.preventDefault();
     if (!sessao) return;
     limparErros(formMeusDados);
@@ -647,51 +560,52 @@
       return;
     }
 
-    const idx = usuarios.findIndex(x => x.id === sessao.id);
-    if (idx === -1) return;
+    try {
+      const resposta = await fetch('/api/usuarios/' + sessao.id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nome: nome.value.trim(),
+          email: email.value.trim().toLowerCase(),
+          dataNascimento: dataNascimento.value,
+          perfil: sessao.perfil,
+          status: 'ativo'
+        })
+      });
 
-    usuarios[idx] = {
-      ...usuarios[idx],
-      nome: nome.value.trim(),
-      email: email.value.trim().toLowerCase(),
-      dataNascimento: dataNascimento.value || '',
-      atualizadoEm: new Date().toISOString()
-    };
+      if (!resposta.ok) {
+        const dados = await resposta.json();
+        toast('erro', dados.erro || 'Erro ao salvar.');
+        return;
+      }
 
-    /* Atualiza a sessão */
-    sessao.nome = usuarios[idx].nome;
-    salvarSessao();
-    salvarUsuarios();
+      sessao.nome = nome.value.trim();
+      salvarSessao();
 
-    /* Atualiza a área do usuário */
-    $('#area-nome').textContent   = usuarios[idx].nome.split(' ')[0];
-    $('#area-avatar').textContent = iniciais(usuarios[idx].nome);
+      $('#area-nome').textContent   = sessao.nome.split(' ')[0];
+      $('#area-avatar').textContent = iniciais(sessao.nome);
 
-    atualizarNav();
-    toast('sucesso', 'Dados atualizados com sucesso!');
+      atualizarNav();
+      toast('sucesso', 'Dados atualizados com sucesso!');
+    } catch (erro) {
+      toast('erro', 'Erro de conexão com o servidor.');
+    }
   }
 
-  function submeterAlterarSenha(e) {
+  async function submeterAlterarSenha(e) {
     e.preventDefault();
     if (!sessao) return;
     limparErros(formAlterarSenha);
 
     const { senhaAtual, senhaNova, confirmacaoNova } = formAlterarSenha;
-    const u = usuarios.find(x => x.id === sessao.id);
-    if (!u) return;
 
     let valido = true;
 
-    /* Senha atual */
     if (!senhaAtual.value) {
       exibirErro(formAlterarSenha, 'senhaAtual', 'Informe a senha atual.');
       valido = false;
-    } else if (u.senhaHash !== hashSenha(senhaAtual.value)) {
-      exibirErro(formAlterarSenha, 'senhaAtual', 'Senha atual incorreta.');
-      valido = false;
     }
 
-    /* Nova senha */
     const sn = senhaNova.value;
     if (!sn) {
       exibirErro(formAlterarSenha, 'senhaNova', 'Informe a nova senha.');
@@ -710,7 +624,6 @@
       valido = false;
     }
 
-    /* Confirmação */
     if (!confirmacaoNova.value) {
       exibirErro(formAlterarSenha, 'confirmacaoNova', 'Confirme a nova senha.');
       valido = false;
@@ -726,19 +639,43 @@
       return;
     }
 
-    const idx = usuarios.findIndex(x => x.id === sessao.id);
-    usuarios[idx].senhaHash    = hashSenha(sn);
-    usuarios[idx].atualizadoEm = new Date().toISOString();
-    salvarUsuarios();
+    try {
+      const resposta = await fetch('/api/usuarios/' + sessao.id + '/senha', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          senhaAtual: senhaAtual.value,
+          senhaNova: sn
+        })
+      });
 
-    formAlterarSenha.reset();
-    atualizarForca('md-senha-nova', 'md-forca', 'md-forca-texto');
-    toast('sucesso', 'Senha alterada com sucesso!');
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        exibirErro(formAlterarSenha, 'senhaAtual', dados.erro);
+        return;
+      }
+
+      formAlterarSenha.reset();
+      atualizarForca('md-senha-nova', 'md-forca', 'md-forca-texto');
+      toast('sucesso', 'Senha alterada com sucesso!');
+    } catch (erro) {
+      toast('erro', 'Erro de conexão com o servidor.');
+    }
   }
 
-  /* ----------------------------------------------------------------
-     RENDERIZAÇÃO DA TABELA
-     ---------------------------------------------------------------- */
+  async function carregarUsuarios() {
+    try {
+      const resposta = await fetch('/api/usuarios');
+      if (resposta.ok) {
+        const dados = await resposta.json();
+        usuarios = dados.usuarios;
+      }
+    } catch (erro) {
+      toast('erro', 'Erro ao carregar lista de usuários.');
+    }
+  }
+
   function obterUsuariosFiltrados() {
     const termo = filtros.busca.trim().toLowerCase();
     let lista = usuarios.filter(u => {
@@ -803,9 +740,6 @@
     }).join('');
   }
 
-  /* ----------------------------------------------------------------
-     CONSULTA / EDIÇÃO / EXCLUSÃO (ADMIN)
-     ---------------------------------------------------------------- */
   function abrirDetalhe(id) {
     const u = usuarios.find(x => x.id === id);
     if (!u) return;
@@ -846,7 +780,7 @@
     modalEdicao.show();
   }
 
-  function submeterEdicao(e) {
+  async function submeterEdicao(e) {
     e.preventDefault();
     if (!idEmEdicao) return;
     limparErros(formEdicao);
@@ -874,32 +808,42 @@
       return;
     }
 
-    const idx = usuarios.findIndex(x => x.id === idEmEdicao);
-    if (idx === -1) return;
+    try {
+      const resposta = await fetch('/api/usuarios/' + idEmEdicao, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nome: nome.value.trim(),
+          email: email.value.trim().toLowerCase(),
+          dataNascimento: dataNascimento.value,
+          perfil: perfil.value,
+          status: status.value,
+          senha: senha.value || undefined
+        })
+      });
 
-    usuarios[idx] = {
-      ...usuarios[idx],
-      nome: nome.value.trim(),
-      email: email.value.trim().toLowerCase(),
-      dataNascimento: dataNascimento.value || '',
-      perfil: perfil.value,
-      status: status.value,
-      atualizadoEm: new Date().toISOString()
-    };
+      const dados = await resposta.json();
 
-    if (senha.value) usuarios[idx].senhaHash = hashSenha(senha.value);
+      if (!resposta.ok) {
+        toast('erro', dados.erro || 'Erro ao atualizar.');
+        return;
+      }
 
-    if (ehProprio) {
-      sessao.nome   = usuarios[idx].nome;
-      sessao.perfil = usuarios[idx].perfil;
-      salvarSessao();
-      atualizarNav();
+      if (ehProprio) {
+        sessao.nome = nome.value.trim();
+        sessao.perfil = perfil.value;
+        salvarSessao();
+        atualizarNav();
+      }
+
+      modalEdicao.hide();
+      toast('sucesso', 'Dados atualizados com sucesso!', nome.value.trim());
+      
+      await carregarUsuarios();
+      renderizarTabela();
+    } catch (erro) {
+      toast('erro', 'Erro de conexão com o servidor.');
     }
-
-    salvarUsuarios();
-    modalEdicao.hide();
-    toast('sucesso', 'Dados atualizados com sucesso!', usuarios[idx].nome);
-    renderizarTabela();
   }
 
   function abrirConfirmacaoExclusao(id) {
@@ -915,23 +859,32 @@
     modalConfirmar.show();
   }
 
-  function confirmarExclusao() {
+  async function confirmarExclusao() {
     if (!idParaExcluir) return;
-    const u = usuarios.find(x => x.id === idParaExcluir);
-    usuarios = usuarios.filter(x => x.id !== idParaExcluir);
-    salvarUsuarios();
-    modalConfirmar.hide();
-    idParaExcluir = null;
-    toast('sucesso', 'Usuário excluído.', u ? u.nome : '');
-    renderizarTabela();
+    const nome = (usuarios.find(x => x.id === idParaExcluir) || {}).nome || '';
+    
+    try {
+      const resposta = await fetch('/api/usuarios/' + idParaExcluir, {
+        method: 'DELETE'
+      });
+
+      if (!resposta.ok) {
+        toast('erro', 'Erro ao excluir usuário.');
+        return;
+      }
+
+      modalConfirmar.hide();
+      idParaExcluir = null;
+      toast('sucesso', 'Usuário excluído.', nome);
+      
+      await carregarUsuarios();
+      renderizarTabela();
+    } catch (erro) {
+      toast('erro', 'Erro de conexão com o servidor.');
+    }
   }
 
-  /* ----------------------------------------------------------------
-     EVENTOS
-     ---------------------------------------------------------------- */
   function vincularEventos() {
-
-    /* Navegação por qualquer elemento com data-view */
     document.addEventListener('click', (e) => {
       const alvo = e.target.closest('[data-view]');
       if (!alvo) return;
@@ -939,7 +892,6 @@
       trocarView(alvo.dataset.view);
     });
 
-    /* Mostrar/ocultar senha */
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-toggle-senha]');
       if (!btn) return;
@@ -950,10 +902,8 @@
       btn.textContent = mostrando ? '👁' : '🙈';
     });
 
-    /* Logout */
     $('#btn-logout').addEventListener('click', encerrarSessao);
 
-    /* Forms */
     formCadastroPublico.addEventListener('submit', submeterCadastroPublico);
     formCadastro.addEventListener('submit', submeterCadastroAdmin);
     formLogin.addEventListener('submit', submeterLogin);
@@ -961,7 +911,6 @@
     formMeusDados.addEventListener('submit', submeterMeusDados);
     formAlterarSenha.addEventListener('submit', submeterAlterarSenha);
 
-    /* Limpar erros ao digitar */
     [formCadastroPublico, formCadastro, formLogin, formEdicao, formMeusDados, formAlterarSenha].forEach(form => {
       form.addEventListener('input', (e) => {
         e.target.classList.remove('is-invalid');
@@ -974,7 +923,6 @@
       });
     });
 
-    /* Reset do form admin */
     $('#btn-limpar-cadastro').addEventListener('click', () => {
       setTimeout(() => {
         limparErros(formCadastro);
@@ -982,7 +930,6 @@
       }, 0);
     });
 
-    /* Ações na tabela */
     tbodyUsuarios.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-acao]');
       if (!btn || btn.disabled) return;
@@ -992,16 +939,13 @@
       if (acao === 'excluir') abrirConfirmacaoExclusao(id);
     });
 
-    /* Filtros */
     inputBusca.addEventListener('input', (e) => { filtros.busca = e.target.value; renderizarTabela(); });
     selectFiltroPerfil.addEventListener('change', (e) => { filtros.perfil = e.target.value; renderizarTabela(); });
     selectFiltroStatus.addEventListener('change', (e) => { filtros.status = e.target.value; renderizarTabela(); });
     selectOrdenacao.addEventListener('change', (e) => { filtros.ordem = e.target.value; renderizarTabela(); });
 
-    /* Confirmação de exclusão */
     $('#btn-confirmar-exclusao').addEventListener('click', confirmarExclusao);
 
-    /* Editar a partir do detalhe */
     $('#btn-editar-do-detalhe').addEventListener('click', () => {
       const id = idDetalheAtual;
       modalDetalhe.hide();
@@ -1009,35 +953,29 @@
     });
   }
 
-  /* ----------------------------------------------------------------
-     INICIALIZAÇÃO
-     ---------------------------------------------------------------- */
-  function init() {
+  async function init() {
     modalEdicao    = new bootstrap.Modal(document.getElementById('modal-edicao'));
     modalDetalhe   = new bootstrap.Modal(document.getElementById('modal-detalhe'));
     modalConfirmar = new bootstrap.Modal(document.getElementById('modal-confirmar'));
 
     inicializarSelects();
-    carregarUsuarios();
-    semearAdministrador();
     carregarSessao();
     vincularEventos();
-    renderizarTabela();
+    
     atualizarForca('pub-senha', 'pub-forca', 'pub-forca-texto');
     atualizarForca('cad-senha', 'cad-forca', 'cad-forca-texto');
     atualizarForca('md-senha-nova', 'md-forca', 'md-forca-texto');
 
-    /* View inicial */
     if (sessao) {
       if (sessao.perfil === 'admin') {
-        trocarView('gerenciamento');
+        await trocarView('gerenciamento');
       } else {
         $('#area-nome').textContent   = sessao.nome.split(' ')[0];
         $('#area-avatar').textContent = iniciais(sessao.nome);
-        trocarView('area-usuario');
+        await trocarView('area-usuario');
       }
     } else {
-      trocarView('home');
+      await trocarView('home');
     }
     atualizarNav();
   }
