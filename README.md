@@ -1,216 +1,133 @@
-📋 TaskFlow — Sistema Lista de Tarefas
-Sistema web de lista de tarefas desenvolvido como projeto acadêmico.
-Esta primeira entrega contempla o módulo de gerenciamento de usuários: cadastro público, autenticação, área do usuário e painel administrativo.
+# 📋 TaskFlow — Sistema de Gestão de Tarefas
 
-Tecnologias: HTML5 · CSS3 · JavaScript (ES6+) · Bootstrap 5.3
-Persistência: localStorage (protótipo)
-Licença: MIT
+O **TaskFlow** é um sistema web completo para organização de tarefas e gestão de usuários. Desenvolvido como projeto acadêmico, o sistema evoluiu de um protótipo front-end para uma aplicação full-stack com banco de dados relacional e criptografia real de senhas.
 
-📸 Visão Geral
-O sistema possui dois perfis de acesso:
+**Tecnologias:** HTML5 · CSS3 · JavaScript (ES6+) · Bootstrap 5.3 · Node.js · SQLite · Bcrypt
+**Licença:** MIT
 
-Perfil	Permissões
-👤 Usuário	Visualiza sua área pessoal, edita seus próprios dados e altera sua senha.
-🛠️ Administrador	Acessa o cadastro e o gerenciamento completo de usuários (criar, consultar, editar, excluir).
-✨ Funcionalidades
-🌐 Área Pública (sem login)
-Tela inicial com apresentação do sistema e botões de ação dinâmicos conforme o estado da sessão.
+---
 
-Cadastro público — o visitante cria sua própria conta (sempre com perfil Usuário e status Ativo).
+## 📸 Visão Geral
 
-Login com validação de credenciais e bloqueio de contas inativas.
+O sistema possui dois perfis de acesso com regras bem definidas:
 
-👤 Área do Usuário (perfil Usuário)
-Painel pessoal de boas-vindas.
+| Perfil | Permissões |
+| :--- | :--- |
+| 👤 **Usuário** | Gerencia suas próprias tarefas, categorias, prazos e tempo. Acessa seu dashboard de lembretes, relatórios de produtividade e edita seus dados. |
+| 🛠️ **Administrador** | Possui controle total sobre a gestão de usuários do sistema (criar, consultar, editar, excluir e inativar contas). |
 
-Meus Dados — edição de nome, e-mail e data de nascimento.
+---
 
-Alterar Senha — com exigência da senha atual, validação de força e confirmação.
+## ✨ Funcionalidades
 
-🛠️ Área Administrativa (perfil Administrador)
-Cadastro de Usuários — criação de novos usuários com escolha de perfil (Usuário / Administrador) e status (Ativo / Inativo).
+### 🌐 Área Pública (sem login)
+- **Tela Inicial:** Apresentação do sistema com botões de ação dinâmicos.
+- **Cadastro Público:** Criação de conta com validação de e-mail único e senha forte. A senha é criptografada antes de ser salva no banco.
+- **Login:** Autenticação segura com bloqueio de contas inativas.
 
-Gerenciamento de Usuários:
+### 👤 Área do Usuário
+- **Dashboard (Tarefas a Vencer):** Painel com contadores de tarefas e uma seção de "Lembretes" que lista automaticamente as tarefas com prazo para os próximos 3 dias.
+- **Minhas Tarefas (CRUD):**
+  - Criação de tarefas com Título, Descrição, Prazo e Tempo Dedicado.
+  - Organização por **Categorias** (com cores personalizadas).
+  - Definição de **Prioridade** (Baixa, Média, Alta).
+  - Gerenciamento de **Status** (Pendente, Em Andamento, Concluída).
+- **Relatórios e Produtividade:**
+  - Cálculo do Tempo Total e Tempo Médio dedicado às tarefas.
+  - Relatório de Cumprimento de Prazos (tarefas entregues no prazo vs. atrasadas).
+  - Estatísticas visuais da distribuição de tarefas por status e prioridade.
+- **Meus Dados:** Edição de perfil e alteração de senha (exige a senha antiga).
 
-Listagem completa com avatar, perfil e status.
+### 🛠️ Área Administrativa
+- **Cadastro de Usuários:** Criação de contas definindo perfil e status.
+- **Gerenciamento de Usuários:**
+  - Listagem com avatar, busca por nome/e-mail, filtros (perfil/status) e ordenação.
+  - Consulta detalhada e edição de qualquer usuário.
+  - Exclusão segura com modal de confirmação (impede a auto-exclusão).
 
-Busca por nome ou e-mail.
+---
 
-Filtros por perfil e status.
+## 🔐 Arquitetura e Segurança
 
-Ordenação (mais recentes, mais antigos, A–Z, Z–A).
+O projeto utiliza uma arquitetura cliente-servidor real, substituindo o armazenamento local do navegador por um banco de dados relacional:
 
-Consulta detalhada em modal.
+1. **Front-end:** Consome uma API RESTful construída com Node.js.
+2. **Banco de Dados:** Utiliza SQLite para persistência de dados estruturados (usuários, tarefas, categorias).
+3. **Senhas:** Nunca são salvas em texto puro. O backend utiliza **Bcrypt** para gerar hashes seguros e irreversíveis.
+4. **Isolamento de Dados:** As consultas de tarefas e categorias filtram obrigatoriamente pelo `usuario_id`, garantindo que um usuário não acesse dados de outro.
 
-Edição de qualquer usuário.
+---
 
-Exclusão com confirmação.
+## 🚀 Como Executar Localmente
 
-🔐 Recursos de Segurança
-Senhas armazenadas como hash (não em texto puro) no localStorage.
+### Pré-requisitos
+- Node.js (versão 20 ou superior)
+- Git
 
-Verificação de e-mail único no cadastro.
+### Passos para rodar
 
-Proteção contra exclusão e inativação da própria conta do administrador.
+1. **Clone o repositório:**
+   ```bash
+   git clone https://github.com/matheusqrm-ifsp/TaskFlow.git
+   cd TaskFlow
+   ```
 
-Guardas de acesso por perfil — rotas administrativas exigem autenticação de Administrador.
+2. **Instale as dependências:**
+   ```bash
+   npm install
+   ```
 
-Usuários inativos não conseguem fazer login.
+3. **Configure as variáveis de ambiente (`.env`):**
+   Crie um arquivo `.env` na raiz do projeto para apontar para o banco de dados local:
+   ```env
+   TURSO_DATABASE_URL="file:local.db"
+   TURSO_AUTH_TOKEN=""
+   ```
 
-🎨 Interface
-Layout responsivo com Bootstrap 5.3.
+4. **Crie o banco e o usuário Admin (Seed):**
+   O script abaixo cria as tabelas no arquivo `local.db` e insere o administrador padrão.
+   ```bash
+   node --env-file=.env seed.js
+   ```
+   *(Credenciais geradas: `admin@taskflow.com` / `Admin123!`)*
 
-Feedback visual por toasts (sucesso, erro, aviso, informação).
+5. **Inicie o servidor local:**
+   ```bash
+   npm run dev
+   ```
+   *(ou utilize o comando de execução de ambiente de desenvolvimento configurado no seu `package.json`)*
 
-Validações em tempo real nos formulários.
+6. **Acesse no navegador:**
+   Abra `http://localhost:3000`.
 
-Indicador visual de força da senha.
+---
 
-Botões para mostrar/ocultar senha.
+## 📁 Estrutura do Projeto
 
-🚀 Como Executar
-O projeto é 100% front-end, sem dependências de servidor ou build.
-
-Pré-requisitos
-Um navegador moderno (Chrome, Firefox, Edge ou Safari).
-
-Passos
-Clone o repositório:
-
-bash
-git clone https://github.com/matheusqrm-ifsp/TaskFlow.git
-cd TaskFlow
-Abra o arquivo index.html no navegador:
-
-Duplo clique no arquivo, ou
-
-Use a extensão Live Server do VS Code, ou
-
-Sirva via terminal:
-
-bash
-npx serve .
-Primeiro acesso administrativo:
-
-Na primeira execução, o sistema cria automaticamente um usuário com perfil Administrador. As credenciais iniciais não são versionadas neste repositório por questões de segurança.
-
-Para obter as credenciais de acesso inicial, entre em contato com um dos membros da equipe (ver seção Autores) ou consulte a documentação interna do grupo.
-
-⚠️ Recomendação: altere a senha do administrador logo após o primeiro login, pela opção Meus Dados → Alterar senha (ou pelo módulo de gerenciamento, se preferir).
-
-📁 Estrutura do Projeto
-text
+```text
 TaskFlow/
-├── index.html      → Estrutura da aplicação (SPA com views alternadas)
-├── style.css       → Ajustes visuais complementares ao Bootstrap
-├── script.js       → Toda a lógica do sistema (estado, validações, sessão)
-├── README.md       → Este arquivo
-└── LICENSE         → Licença MIT
-Organização do index.html
-Navbar fixa com itens de navegação dinâmicos conforme a sessão.
+├── api/                    # Backend (Controladores e Rotas)
+│   ├── categorias/         # CRUD de categorias
+│   ├── tarefas/            # CRUD de tarefas e cálculo de tempo
+│   ├── usuarios/           # Gestão de usuários e perfil
+│   ├── db.js               # Conexão com SQLite e criação de tabelas
+│   ├── login.js            # Rota de autenticação (Bcrypt)
+│   └── registrar.js        # Rota de cadastro público
+├── .env                    # Variáveis locais (ignorado no Git)
+├── index.html              # SPA (Estrutura de todas as telas)
+├── style.css               # Estilos customizados (complemento ao Bootstrap)
+├── script.js               # Lógica do Frontend (Fetch API, DOM, cálculos)
+├── seed.js                 # Script para popular o Admin inicial
+├── package.json            # Dependências do projeto
+└── README.md               # Documentação
+```
 
-view-home — conteúdo mutável de acordo com o perfil logado.
+## 👥 Autores
 
-view-cadastro-publico, view-login — telas públicas.
+| Nome | Função | Contato |
+| :--- | :--- | :--- |
+| **Hugo Renato Alonso Camargo Penteado** | Desenvolvimento | hugo.camargo@aluno.ifsp.edu.br |
+| **José Gabriel Secundino Branco** | Líder Técnico e Desenvolvimento | josesantistabranco@gmail.com |
+| **Matheus Queiroz Ribeiro Moraes** | Gestor e Desenvolvimento | queiroz.matheus@aluno.ifsp.edu.br |
 
-view-area-usuario, view-meus-dados — telas do perfil Usuário.
-
-view-cadastro, view-gerenciamento — telas do Administrador.
-
-Modais: edição, consulta detalhada e confirmação de exclusão.
-
-Container de toasts para notificações.
-
-Organização do script.js
-Persistência: localStorage (taskflow_usuarios_v1, taskflow_sessao_v1, taskflow_seed_v1).
-
-Seeds: administrador padrão criado automaticamente na primeira execução.
-
-Validações: nome, e-mail, data de nascimento, senha, confirmação e selects.
-
-Sessão: login, logout, guarda por perfil e persistência entre recarregamentos.
-
-Navegação: função central trocarView() com regras de acesso.
-
-🧰 Tecnologias Utilizadas
-Camada	Tecnologia
-Estrutura	HTML5
-Estilização	CSS3 + Bootstrap 5.3
-Lógica	JavaScript (ES6+) puro, sem frameworks
-Persistência	localStorage do navegador
-Ícones	Emojis nativos (sem dependência externa)
-🗺️ Roadmap
-Funcionalidades planejadas para as próximas entregas:
-
-□ Módulo de cadastro de tarefas
-□ Organização por categorias e projetos
-□ Definição de prioridades e prazos
-□ Gerenciamento de status das tarefas
-□ Lembretes e notificações de vencimento
-□ Registro de tempo dedicado às tarefas
-□ Indicadores de produtividade
-□ Relatórios de cumprimento de prazos
-□ Testes de aceitação com usuários
-□ Manual do usuário e documentação técnica
-🔒 Observações sobre Segurança
-Este projeto é um protótipo acadêmico e utiliza localStorage para simular a persistência de dados no lado do cliente. Em um ambiente de produção, recomenda-se:
-
-Migrar a persistência para um banco de dados real (ex.: SQLite, PostgreSQL).
-
-Implementar autenticação via servidor com JWT ou sessões seguras.
-
-Fazer o hash das senhas no servidor com bcrypt ou argon2.
-
-Trafegar todas as requisições via HTTPS.
-
-Adicionar rate limiting contra ataques de força bruta.
-
-Implementar recuperação de senha por e-mail.
-
-Nunca versionar senhas, tokens ou chaves de API no repositório — utilize variáveis de ambiente (.env) e adicione-as ao .gitignore.
-
-🤝 Contribuindo
-Contribuições são bem-vindas! Para colaborar:
-
-Faça um fork do projeto.
-
-Crie uma branch para sua feature:
-
-bash
-git checkout -b feature/minha-feature
-Faça commit das suas alterações:
-
-bash
-git commit -m "feat: adiciona minha feature"
-Envie para o remote:
-
-bash
-git push origin feature/minha-feature
-Abra um Pull Request.
-
-Padrão de commits
-Este projeto segue a convenção Conventional Commits:
-
-feat: — nova funcionalidade
-
-fix: — correção de bug
-
-docs: — alterações na documentação
-
-style: — formatação (sem mudança de lógica)
-
-refactor: — refatoração de código
-
-chore: — tarefas de manutenção
-
-👥 Autores
-Nome	Função	Contato
-Hugo Renato Alonso Camargo Penteado	Desenvolvimento	hugo.camargo@aluno.ifsp.edu.br
-José Gabriel Secundino Branco	Líder Técnico e Desenvolvimento	josesantistabranco@gmail.com
-Matheus Queiroz Ribeiro Moraes	Gestor e Desenvolvimento	queiroz.matheus@aluno.ifsp.edu.br
-🙏 Agradecimentos
-Bootstrap pela biblioteca de componentes.
-
-A todos os usuários testadores que contribuíram com feedback durante o desenvolvimento.
-
-<p align="center"> Feito com 💙 para organizar o seu dia a dia. </p>
+<p align="center">Feito com 💙 para organizar o seu dia a dia.</p>
