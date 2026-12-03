@@ -1,9 +1,8 @@
 # 📋 TaskFlow — Sistema de Gestão de Tarefas
 
-O **TaskFlow** é um sistema web completo para organização de tarefas e gestão de usuários. Desenvolvido como projeto acadêmico, o sistema evoluiu de um protótipo front-end para uma aplicação full-stack com banco de dados relacional em nuvem e criptografia real de senhas.
+O **TaskFlow** é um sistema web completo para organização de tarefas e gestão de usuários. Desenvolvido como projeto acadêmico, o sistema evoluiu de um protótipo front-end para uma aplicação full-stack com banco de dados relacional e criptografia real de senhas.
 
-**Tecnologias:** HTML5 · CSS3 · JavaScript (ES6+) · Bootstrap 5.3 · Node.js · SQLite (Turso) · Bcrypt
-**Hospedagem:** Vercel (Frontend + Serverless Functions)
+**Tecnologias:** HTML5 · CSS3 · JavaScript (ES6+) · Bootstrap 5.3 · Node.js · SQLite · Bcrypt
 **Licença:** MIT
 
 ---
@@ -23,7 +22,7 @@ O sistema possui dois perfis de acesso com regras bem definidas:
 
 ### 🌐 Área Pública (sem login)
 - **Tela Inicial:** Apresentação do sistema com botões de ação dinâmicos.
-- **Cadastro Público:** Criação de conta com validação de e-mail único e senha forte. A senha é criptografada no servidor via `bcrypt` antes de ser salva.
+- **Cadastro Público:** Criação de conta com validação de e-mail único e senha forte. A senha é criptografada antes de ser salva no banco.
 - **Login:** Autenticação segura com bloqueio de contas inativas.
 
 ### 👤 Área do Usuário
@@ -36,7 +35,7 @@ O sistema possui dois perfis de acesso com regras bem definidas:
 - **Relatórios e Produtividade:**
   - Cálculo do Tempo Total e Tempo Médio dedicado às tarefas.
   - Relatório de Cumprimento de Prazos (tarefas entregues no prazo vs. atrasadas).
-  - Estatísticas visuais (gráficos de barra) da distribuição por status e prioridade.
+  - Estatísticas visuais da distribuição de tarefas por status e prioridade.
 - **Meus Dados:** Edição de perfil e alteração de senha (exige a senha antiga).
 
 ### 🛠️ Área Administrativa
@@ -50,22 +49,19 @@ O sistema possui dois perfis de acesso com regras bem definidas:
 
 ## 🔐 Arquitetura e Segurança
 
-O projeto abandonou o `localStorage` e agora utiliza uma arquitetura cliente-servidor real:
+O projeto utiliza uma arquitetura cliente-servidor real, substituindo o armazenamento local do navegador por um banco de dados relacional:
 
-1. **Front-end:** Consome a API RESTful construída com Vercel Serverless Functions.
-2. **Banco de Dados:** SQLite distribuído na nuvem via **Turso**, garantindo persistência e baixa latência.
-3. **Senhas:** Nunca são salvas em texto puro. O backend utiliza **Bcrypt** (com salt) para gerar hashes irreversíveis.
-4. **Isolamento de Dados:** As queries de tarefas e categorias filtram obrigatoriamente pelo `usuario_id`, garantindo que um usuário não acesse dados de outro.
+1. **Front-end:** Consome uma API RESTful construída com Node.js.
+2. **Banco de Dados:** Utiliza SQLite para persistência de dados estruturados (usuários, tarefas, categorias).
+3. **Senhas:** Nunca são salvas em texto puro. O backend utiliza **Bcrypt** para gerar hashes seguros e irreversíveis.
+4. **Isolamento de Dados:** As consultas de tarefas e categorias filtram obrigatoriamente pelo `usuario_id`, garantindo que um usuário não acesse dados de outro.
 
 ---
 
 ## 🚀 Como Executar Localmente
 
-O projeto é dividido entre o front-end e funções serverless simuladas localmente.
-
 ### Pré-requisitos
 - Node.js (versão 20 ou superior)
-- Vercel CLI (`npm i -g vercel`)
 - Git
 
 ### Passos para rodar
@@ -82,14 +78,14 @@ O projeto é dividido entre o front-end e funções serverless simuladas localme
    ```
 
 3. **Configure as variáveis de ambiente (`.env`):**
-   Crie um arquivo `.env` na raiz do projeto. Para rodar localmente usando um banco de dados em arquivo, preencha assim:
+   Crie um arquivo `.env` na raiz do projeto para apontar para o banco de dados local:
    ```env
    TURSO_DATABASE_URL="file:local.db"
    TURSO_AUTH_TOKEN=""
    ```
 
 4. **Crie o banco e o usuário Admin (Seed):**
-   O script abaixo cria as tabelas e o administrador padrão.
+   O script abaixo cria as tabelas no arquivo `local.db` e insere o administrador padrão.
    ```bash
    node --env-file=.env seed.js
    ```
@@ -97,33 +93,12 @@ O projeto é dividido entre o front-end e funções serverless simuladas localme
 
 5. **Inicie o servidor local:**
    ```bash
-   npx vercel dev
+   npm run dev
    ```
+   *(ou utilize o comando de execução de ambiente de desenvolvimento configurado no seu `package.json`)*
 
 6. **Acesse no navegador:**
    Abra `http://localhost:3000`.
-
----
-
-## ☁️ Como Fazer o Deploy em Produção (Vercel + Turso)
-
-O projeto foi desenhado para ser hospedado na Vercel, utilizando o Turso como banco de dados.
-
-1. **Crie o banco no Turso:**
-   Instale a integração do Turso no painel da Vercel (*Marketplace > Storage*). Isso criará o banco e injetará automaticamente as variáveis `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` no seu projeto.
-
-2. **Popule o banco em produção:**
-   Para criar as tabelas e o admin na nuvem, altere temporariamente o seu `.env` local com as credenciais do Turso Cloud (obtidas no painel da Vercel) e rode:
-   ```bash
-   node --env-file=.env seed.js
-   ```
-   Após rodar, volte o `.env` para `file:local.db` para continuar testando localmente.
-
-3. **Faça o Deploy:**
-   Envie o código para o GitHub e conecte o repositório na Vercel, ou rode:
-   ```bash
-   npx vercel --prod
-   ```
 
 ---
 
@@ -131,11 +106,11 @@ O projeto foi desenhado para ser hospedado na Vercel, utilizando o Turso como ba
 
 ```text
 TaskFlow/
-├── api/                    # Backend (Vercel Serverless Functions)
+├── api/                    # Backend (Controladores e Rotas)
 │   ├── categorias/         # CRUD de categorias
 │   ├── tarefas/            # CRUD de tarefas e cálculo de tempo
 │   ├── usuarios/           # Gestão de usuários e perfil
-│   ├── db.js               # Conexão com SQLite/Turso e criação de tabelas
+│   ├── db.js               # Conexão com SQLite e criação de tabelas
 │   ├── login.js            # Rota de autenticação (Bcrypt)
 │   └── registrar.js        # Rota de cadastro público
 ├── .env                    # Variáveis locais (ignorado no Git)
