@@ -3,8 +3,25 @@ import bcrypt from 'bcryptjs';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
+
+  let body = req.body;
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body);
+    } catch (e) {
+      return res.status(400).json({ erro: 'Formato de dados inválido.' });
+    }
+  }
+
+  if (!body) {
+    return res.status(400).json({ erro: 'Dados não enviados.' });
+  }
   
-  const { email, senha } = req.body;
+  const { email, senha } = body;
+  
+  if (!email || !senha) {
+    return res.status(400).json({ erro: 'E-mail e senha são obrigatórios.' });
+  }
   
   try {
     const result = await db.execute({
@@ -30,6 +47,7 @@ export default async function handler(req, res) {
       usuario: { id: usuario.id, nome: usuario.nome, perfil: usuario.perfil } 
     });
   } catch (erro) {
-    res.status(500).json({ erro: 'Erro interno no servidor.' });
+    console.error('Erro detalhado no login:', erro);
+    res.status(500).json({ erro: 'Erro interno no servidor.', detalhe: erro.message });
   }
 }
