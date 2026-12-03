@@ -1,9 +1,12 @@
 import { createClient } from "@libsql/client";
+import { createClient as createWebClient } from "@libsql/client/web";
 
-const db = createClient({
-  url: process.env.TURSO_DATABASE_URL || "file:local.db",
-  authToken: process.env.TURSO_AUTH_TOKEN,
-});
+const url = process.env.TURSO_DATABASE_URL || "file:local.db";
+const authToken = process.env.TURSO_AUTH_TOKEN;
+
+const db = url.startsWith("file:") 
+  ? createClient({ url, authToken }) 
+  : createWebClient({ url, authToken });
 
 async function initDB() {
   await db.execute(`PRAGMA foreign_keys = ON;`);
