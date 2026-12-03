@@ -122,22 +122,6 @@ TaskFlow/
 └── README.md               # Documentação
 ```
 
----
-
-## 🗺️ Status do Cronograma (EAP)
-
-Conforme o documento de Gerenciamento do Cronograma do projeto:
-
-- ✅ **1.2.x a 1.3.x:** Requisitos, Arquitetura e Modelagem de Dados.
-- ✅ **1.4.x:** Cadastro e Gerenciamento de Usuários.
-- ✅ **1.5.x:** Cadastro de Tarefas, Categorias, Prioridades, Prazos e Status.
-- ✅ **1.6.x:** Controle de Prazos e Lembretes (Implementados via Dashboard).
-- ✅ **1.7.x:** Registro de Tempo e Indicadores de Produtividade.
-- ✅ **1.8.x:** Relatórios de Cumprimento de Prazos e Estatísticas.
-- 🕒 **Próximos passos:** Testes de aceitação (1.9.x), Manual do Usuário (1.11.x).
-
----
-
 ## 👥 Autores
 
 | Nome | Função | Contato |
