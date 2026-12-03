@@ -42,6 +42,7 @@ async function initDB() {
       prazo TEXT,
       tempo_minutos INTEGER DEFAULT 0,
       criadoEm TEXT DEFAULT CURRENT_TIMESTAMP,
+      concluidoEm TEXT,
       FOREIGN KEY(usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
       FOREIGN KEY(categoria_id) REFERENCES categorias(id) ON DELETE SET NULL
     )

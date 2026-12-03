@@ -79,6 +79,13 @@
     return isNaN(d) ? '—' : d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   }
 
+  function formatarTempoMinutos(minutos) {
+    if (!minutos || minutos === 0) return '0h 0m';
+    const h = Math.floor(minutos / 60);
+    const m = minutos % 60;
+    return `${h}h ${m}m`;
+  }
+
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -218,10 +225,6 @@
     return true;
   }
 
-  function validarSelect(valor, form, campo, msg) {
-    return valor ? true : exibirErro(form, campo, msg);
-  }
-
   function renderizarHome() {
     const titulo = $('#home-titulo');
     const sub    = $('#home-subtitulo');
@@ -250,7 +253,7 @@
       sub.textContent    = 'Acesse sua área pessoal para gerenciar suas informações e tarefas.';
       acoes.innerHTML =
         '<button type="button" class="btn btn-primary btn-lg px-4" data-view="tarefas">Minhas Tarefas</button>' +
-        '<button type="button" class="btn btn-outline-primary btn-lg px-4" data-view="area-usuario">Dashboard</button>';
+        '<button type="button" class="btn btn-outline-primary btn-lg px-4" data-view="relatorios">Ver Relatórios</button>';
     }
   }
 
@@ -267,7 +270,7 @@
       } else if (isAdmin) {
         visivel = ['home', 'cadastro', 'gerenciamento'].includes(nav);
       } else {
-        visivel = ['home', 'area-usuario', 'tarefas', 'meus-dados'].includes(nav);
+        visivel = ['home', 'area-usuario', 'tarefas', 'relatorios', 'meus-dados'].includes(nav);
       }
       el.classList.toggle('d-none', !visivel);
     });
@@ -305,11 +308,11 @@
       }
     }
 
-    if (['area-usuario', 'meus-dados', 'tarefas'].includes(nome) && !sessao) {
+    if (['area-usuario', 'meus-dados', 'tarefas', 'relatorios'].includes(nome) && !sessao) {
       nome = 'login';
     }
 
-    if (['meus-dados', 'tarefas', 'area-usuario'].includes(nome) && sessao && sessao.perfil === 'admin') {
+    if (['meus-dados', 'tarefas', 'area-usuario', 'relatorios'].includes(nome) && sessao && sessao.perfil === 'admin') {
       nome = 'gerenciamento';
     }
 
@@ -329,6 +332,10 @@
     if (nome === 'tarefas') {
       await carregarTarefasECategorias();
       renderizarTabelaTarefas();
+    }
+    if (nome === 'relatorios') {
+      await carregarTarefasECategorias();
+      renderizarRelatorios();
     }
 
     atualizarNav();
@@ -405,8 +412,6 @@
     valido = validarNascimento(dataNascimento.value, formCadastro) && valido;
     valido = validarSenha(senha.value, formCadastro, true) && valido;
     valido = validarConfirmacao(confirmacaoSenha.value, senha.value, formCadastro) && valido;
-    valido = validarSelect(perfil.value, formCadastro, 'perfil', 'Selecione um perfil.') && valido;
-    valido = validarSelect(status.value, formCadastro, 'status', 'Selecione um status.') && valido;
 
     if (!valido) return toast('erro', 'Verifique os campos.');
 
@@ -726,7 +731,8 @@
       if (tipoExclusao === 'tarefa') {
         await carregarTarefasECategorias();
         renderizarTabelaTarefas();
-        await carregarDashboard();
+        if ($('#view-relatorios').hidden === false) renderizarRelatorios();
+        if ($('#view-area-usuario').hidden === false) await carregarDashboard();
       } else {
         await carregarUsuarios();
         renderizarTabela();
@@ -788,6 +794,112 @@
         </div>
       `).join('');
     }
+  }
+
+  function renderizarRelatorios() {
+    let tempoTotal = 0;
+    let concluidas = 0;
+    let noPrazo = 0;
+    let comAtraso = 0;
+    let totalConcluidasComTempo = 0;
+    let somaTempoConcluidas = 0;
+
+    const contarStatus = { pendente: 0, em_andamento: 0, concluida: 0 };
+    const contarPrioridade = { baixa: 0, media: 0, alta: 0 };
+
+    tarefas.forEach(t => {
+      tempoTotal += (t.tempo_minutos || 0);
+      contarStatus[t.status]++;
+      contarPrioridade[t.prioridade]++;
+
+      if (t.status === 'concluida') {
+        concluidas++;
+        if (t.concluidoEm && t.prazo) {
+          const dConcluido = new Date(t.concluidoEm);
+          const dPrazo = new Date(t.prazo + 'T23:59:59');
+          if (dConcluido <= dPrazo) noPrazo++;
+          else comAtraso++;
+        }
+        if (t.tempo_minutos > 0) {
+          somaTempoConcluidas += t.tempo_minutos;
+          totalConcluidasComTempo++;
+        }
+      }
+    });
+
+    const tempoMedio = totalConcluidasComTempo > 0 ? Math.round(somaTempoConcluidas / totalConcluidasComTempo) : 0;
+
+    $('#rel-tempo-total').textContent = formatarTempoMinutos(tempoTotal);
+    $('#rel-prazo-ok').textContent = noPrazo;
+    $('#rel-prazo-atraso').textContent = comAtraso;
+    $('#rel-tempo-medio').textContent = formatarTempoMinutos(tempoMedio);
+
+    const tarefasComTempo = tarefas.filter(t => t.tempo_minutos > 0).sort((a,b) => b.tempo_minutos - a.tempo_minutos);
+    const tbodyTempo = $('#tbody-tempo-tarefas');
+    
+    if (tarefasComTempo.length === 0) {
+      tbodyTempo.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-3">Nenhum tempo registrado.</td></tr>`;
+    } else {
+      const badgeStatus = { pendente: 'secondary', em_andamento: 'warning text-dark', concluida: 'success' };
+      tbodyTempo.innerHTML = tarefasComTempo.map(t => `
+        <tr>
+          <td class="fw-semibold text-truncate" style="max-width: 200px;">${escapeHtml(t.titulo)}</td>
+          <td><span class="badge text-bg-${badgeStatus[t.status]}">${escapeHtml(rotuloStatusTarefa(t.status))}</span></td>
+          <td class="text-end fw-bold text-primary">${formatarTempoMinutos(t.tempo_minutos)}</td>
+        </tr>
+      `).join('');
+    }
+
+    const totalTarefas = tarefas.length;
+    const calcPorcentagem = (qtd) => totalTarefas === 0 ? 0 : Math.round((qtd / totalTarefas) * 100);
+
+    $('#stats-status').innerHTML = `
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small fw-semibold text-secondary">Pendentes</span>
+          <span class="small fw-bold">${contarStatus.pendente} (${calcPorcentagem(contarStatus.pendente)}%)</span>
+        </div>
+        <div class="progress" style="height: 6px;"><div class="progress-bar bg-secondary" style="width: ${calcPorcentagem(contarStatus.pendente)}%"></div></div>
+      </div>
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small fw-semibold text-secondary">Em Andamento</span>
+          <span class="small fw-bold">${contarStatus.em_andamento} (${calcPorcentagem(contarStatus.em_andamento)}%)</span>
+        </div>
+        <div class="progress" style="height: 6px;"><div class="progress-bar bg-warning" style="width: ${calcPorcentagem(contarStatus.em_andamento)}%"></div></div>
+      </div>
+      <div>
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small fw-semibold text-secondary">Concluídas</span>
+          <span class="small fw-bold">${contarStatus.concluida} (${calcPorcentagem(contarStatus.concluida)}%)</span>
+        </div>
+        <div class="progress" style="height: 6px;"><div class="progress-bar bg-success" style="width: ${calcPorcentagem(contarStatus.concluida)}%"></div></div>
+      </div>
+    `;
+
+    $('#stats-prioridade').innerHTML = `
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small fw-semibold text-secondary">Baixa</span>
+          <span class="small fw-bold">${contarPrioridade.baixa} (${calcPorcentagem(contarPrioridade.baixa)}%)</span>
+        </div>
+        <div class="progress" style="height: 6px;"><div class="progress-bar bg-info" style="width: ${calcPorcentagem(contarPrioridade.baixa)}%"></div></div>
+      </div>
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small fw-semibold text-secondary">Média</span>
+          <span class="small fw-bold">${contarPrioridade.media} (${calcPorcentagem(contarPrioridade.media)}%)</span>
+        </div>
+        <div class="progress" style="height: 6px;"><div class="progress-bar bg-primary" style="width: ${calcPorcentagem(contarPrioridade.media)}%"></div></div>
+      </div>
+      <div>
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small fw-semibold text-secondary">Alta</span>
+          <span class="small fw-bold">${contarPrioridade.alta} (${calcPorcentagem(contarPrioridade.alta)}%)</span>
+        </div>
+        <div class="progress" style="height: 6px;"><div class="progress-bar bg-danger" style="width: ${calcPorcentagem(contarPrioridade.alta)}%"></div></div>
+      </div>
+    `;
   }
 
   function renderizarTabelaTarefas() {
@@ -891,6 +1003,7 @@
       await carregarTarefasECategorias();
       renderizarTabelaTarefas();
       if ($('#view-area-usuario').hidden === false) await carregarDashboard();
+      if ($('#view-relatorios').hidden === false) renderizarRelatorios();
     } catch (erro) {
       toast('erro', 'Erro de conexão.');
     }
