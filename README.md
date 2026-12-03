@@ -1,216 +1,178 @@
-📋 TaskFlow — Sistema Lista de Tarefas
-Sistema web de lista de tarefas desenvolvido como projeto acadêmico.
-Esta primeira entrega contempla o módulo de gerenciamento de usuários: cadastro público, autenticação, área do usuário e painel administrativo.
+Aqui está o `README.md` completamente atualizado para refletir a nova arquitetura full-stack (Vercel + Turso + SQLite), a implementação dos módulos de tarefas, relatórios, o uso do Bcrypt e as instruções corretas para rodar e fazer o deploy do projeto.
 
-Tecnologias: HTML5 · CSS3 · JavaScript (ES6+) · Bootstrap 5.3
-Persistência: localStorage (protótipo)
-Licença: MIT
+***
 
-📸 Visão Geral
-O sistema possui dois perfis de acesso:
+# 📋 TaskFlow — Sistema de Gestão de Tarefas
 
-Perfil	Permissões
-👤 Usuário	Visualiza sua área pessoal, edita seus próprios dados e altera sua senha.
-🛠️ Administrador	Acessa o cadastro e o gerenciamento completo de usuários (criar, consultar, editar, excluir).
-✨ Funcionalidades
-🌐 Área Pública (sem login)
-Tela inicial com apresentação do sistema e botões de ação dinâmicos conforme o estado da sessão.
+O **TaskFlow** é um sistema web completo para organização de tarefas e gestão de usuários. Desenvolvido como projeto acadêmico, o sistema evoluiu de um protótipo front-end para uma aplicação full-stack com banco de dados relacional em nuvem e criptografia real de senhas.
 
-Cadastro público — o visitante cria sua própria conta (sempre com perfil Usuário e status Ativo).
+**Tecnologias:** HTML5 · CSS3 · JavaScript (ES6+) · Bootstrap 5.3 · Node.js · SQLite (Turso) · Bcrypt
+**Hospedagem:** Vercel (Frontend + Serverless Functions)
+**Licença:** MIT
 
-Login com validação de credenciais e bloqueio de contas inativas.
+---
 
-👤 Área do Usuário (perfil Usuário)
-Painel pessoal de boas-vindas.
+## 📸 Visão Geral
 
-Meus Dados — edição de nome, e-mail e data de nascimento.
+O sistema possui dois perfis de acesso com regras bem definidas:
 
-Alterar Senha — com exigência da senha atual, validação de força e confirmação.
+| Perfil | Permissões |
+| :--- | :--- |
+| 👤 **Usuário** | Gerencia suas próprias tarefas, categorias, prazos e tempo. Acessa seu dashboard de lembretes, relatórios de produtividade e edita seus dados. |
+| 🛠️ **Administrador** | Possui controle total sobre a gestão de usuários do sistema (criar, consultar, editar, excluir e inativar contas). |
 
-🛠️ Área Administrativa (perfil Administrador)
-Cadastro de Usuários — criação de novos usuários com escolha de perfil (Usuário / Administrador) e status (Ativo / Inativo).
+---
 
-Gerenciamento de Usuários:
+## ✨ Funcionalidades
 
-Listagem completa com avatar, perfil e status.
+### 🌐 Área Pública (sem login)
+- **Tela Inicial:** Apresentação do sistema com botões de ação dinâmicos.
+- **Cadastro Público:** Criação de conta com validação de e-mail único e senha forte. A senha é criptografada no servidor via `bcrypt` antes de ser salva.
+- **Login:** Autenticação segura com bloqueio de contas inativas.
 
-Busca por nome ou e-mail.
+### 👤 Área do Usuário
+- **Dashboard (Tarefas a Vencer):** Painel com contadores de tarefas e uma seção de "Lembretes" que lista automaticamente as tarefas com prazo para os próximos 3 dias.
+- **Minhas Tarefas (CRUD):**
+  - Criação de tarefas com Título, Descrição, Prazo e Tempo Dedicado.
+  - Organização por **Categorias** (com cores personalizadas).
+  - Definição de **Prioridade** (Baixa, Média, Alta).
+  - Gerenciamento de **Status** (Pendente, Em Andamento, Concluída).
+- **Relatórios e Produtividade:**
+  - Cálculo do Tempo Total e Tempo Médio dedicado às tarefas.
+  - Relatório de Cumprimento de Prazos (tarefas entregues no prazo vs. atrasadas).
+  - Estatísticas visuais (gráficos de barra) da distribuição por status e prioridade.
+- **Meus Dados:** Edição de perfil e alteração de senha (exige a senha antiga).
 
-Filtros por perfil e status.
+### 🛠️ Área Administrativa
+- **Cadastro de Usuários:** Criação de contas definindo perfil e status.
+- **Gerenciamento de Usuários:**
+  - Listagem com avatar, busca por nome/e-mail, filtros (perfil/status) e ordenação.
+  - Consulta detalhada e edição de qualquer usuário.
+  - Exclusão segura com modal de confirmação (impede a auto-exclusão).
 
-Ordenação (mais recentes, mais antigos, A–Z, Z–A).
+---
 
-Consulta detalhada em modal.
+## 🔐 Arquitetura e Segurança
 
-Edição de qualquer usuário.
+O projeto abandonou o `localStorage` e agora utiliza uma arquitetura cliente-servidor real:
 
-Exclusão com confirmação.
+1. **Front-end:** Consome a API RESTful construída com Vercel Serverless Functions.
+2. **Banco de Dados:** SQLite distribuído na nuvem via **Turso**, garantindo persistência e baixa latência.
+3. **Senhas:** Nunca são salvas em texto puro. O backend utiliza **Bcrypt** (com salt) para gerar hashes irreversíveis.
+4. **Isolamento de Dados:** As queries de tarefas e categorias filtram obrigatoriamente pelo `usuario_id`, garantindo que um usuário não acesse dados de outro.
 
-🔐 Recursos de Segurança
-Senhas armazenadas como hash (não em texto puro) no localStorage.
+---
 
-Verificação de e-mail único no cadastro.
+## 🚀 Como Executar Localmente
 
-Proteção contra exclusão e inativação da própria conta do administrador.
+O projeto é dividido entre o front-end e funções serverless simuladas localmente.
 
-Guardas de acesso por perfil — rotas administrativas exigem autenticação de Administrador.
+### Pré-requisitos
+- Node.js (versão 20 ou superior)
+- Vercel CLI (`npm i -g vercel`)
+- Git
 
-Usuários inativos não conseguem fazer login.
+### Passos para rodar
 
-🎨 Interface
-Layout responsivo com Bootstrap 5.3.
+1. **Clone o repositório:**
+   ```bash
+   git clone https://github.com/matheusqrm-ifsp/TaskFlow.git
+   cd TaskFlow
+   ```
 
-Feedback visual por toasts (sucesso, erro, aviso, informação).
+2. **Instale as dependências:**
+   ```bash
+   npm install
+   ```
 
-Validações em tempo real nos formulários.
+3. **Configure as variáveis de ambiente (`.env`):**
+   Crie um arquivo `.env` na raiz do projeto. Para rodar localmente usando um banco de dados em arquivo, preencha assim:
+   ```env
+   TURSO_DATABASE_URL="file:local.db"
+   TURSO_AUTH_TOKEN=""
+   ```
 
-Indicador visual de força da senha.
+4. **Crie o banco e o usuário Admin (Seed):**
+   O script abaixo cria as tabelas e o administrador padrão.
+   ```bash
+   node --env-file=.env seed.js
+   ```
+   *(Credenciais geradas: `admin@taskflow.com` / `Admin123!`)*
 
-Botões para mostrar/ocultar senha.
+5. **Inicie o servidor local:**
+   ```bash
+   npx vercel dev
+   ```
 
-🚀 Como Executar
-O projeto é 100% front-end, sem dependências de servidor ou build.
+6. **Acesse no navegador:**
+   Abra `http://localhost:3000`.
 
-Pré-requisitos
-Um navegador moderno (Chrome, Firefox, Edge ou Safari).
+---
 
-Passos
-Clone o repositório:
+## ☁️ Como Fazer o Deploy em Produção (Vercel + Turso)
 
-bash
-git clone https://github.com/matheusqrm-ifsp/TaskFlow.git
-cd TaskFlow
-Abra o arquivo index.html no navegador:
+O projeto foi desenhado para ser hospedado na Vercel, utilizando o Turso como banco de dados.
 
-Duplo clique no arquivo, ou
+1. **Crie o banco no Turso:**
+   Instale a integração do Turso no painel da Vercel (*Marketplace > Storage*). Isso criará o banco e injetará automaticamente as variáveis `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` no seu projeto.
 
-Use a extensão Live Server do VS Code, ou
+2. **Popule o banco em produção:**
+   Para criar as tabelas e o admin na nuvem, altere temporariamente o seu `.env` local com as credenciais do Turso Cloud (obtidas no painel da Vercel) e rode:
+   ```bash
+   node --env-file=.env seed.js
+   ```
+   Após rodar, volte o `.env` para `file:local.db` para continuar testando localmente.
 
-Sirva via terminal:
+3. **Faça o Deploy:**
+   Envie o código para o GitHub e conecte o repositório na Vercel, ou rode:
+   ```bash
+   npx vercel --prod
+   ```
 
-bash
-npx serve .
-Primeiro acesso administrativo:
+---
 
-Na primeira execução, o sistema cria automaticamente um usuário com perfil Administrador. As credenciais iniciais não são versionadas neste repositório por questões de segurança.
+## 📁 Estrutura do Projeto
 
-Para obter as credenciais de acesso inicial, entre em contato com um dos membros da equipe (ver seção Autores) ou consulte a documentação interna do grupo.
-
-⚠️ Recomendação: altere a senha do administrador logo após o primeiro login, pela opção Meus Dados → Alterar senha (ou pelo módulo de gerenciamento, se preferir).
-
-📁 Estrutura do Projeto
-text
+```text
 TaskFlow/
-├── index.html      → Estrutura da aplicação (SPA com views alternadas)
-├── style.css       → Ajustes visuais complementares ao Bootstrap
-├── script.js       → Toda a lógica do sistema (estado, validações, sessão)
-├── README.md       → Este arquivo
-└── LICENSE         → Licença MIT
-Organização do index.html
-Navbar fixa com itens de navegação dinâmicos conforme a sessão.
+├── api/                    # Backend (Vercel Serverless Functions)
+│   ├── categorias/         # CRUD de categorias
+│   ├── tarefas/            # CRUD de tarefas e cálculo de tempo
+│   ├── usuarios/           # Gestão de usuários e perfil
+│   ├── db.js               # Conexão com SQLite/Turso e criação de tabelas
+│   ├── login.js            # Rota de autenticação (Bcrypt)
+│   └── registrar.js        # Rota de cadastro público
+├── .env                    # Variáveis locais (ignorado no Git)
+├── index.html              # SPA (Estrutura de todas as telas)
+├── style.css               # Estilos customizados (complemento ao Bootstrap)
+├── script.js               # Lógica do Frontend (Fetch API, DOM, cálculos)
+├── seed.js                 # Script para popular o Admin inicial
+├── package.json            # Dependências do projeto
+└── README.md               # Documentação
+```
 
-view-home — conteúdo mutável de acordo com o perfil logado.
+---
 
-view-cadastro-publico, view-login — telas públicas.
+## 🗺️ Status do Cronograma (EAP)
 
-view-area-usuario, view-meus-dados — telas do perfil Usuário.
+Conforme o documento de Gerenciamento do Cronograma do projeto:
 
-view-cadastro, view-gerenciamento — telas do Administrador.
+- ✅ **1.2.x a 1.3.x:** Requisitos, Arquitetura e Modelagem de Dados.
+- ✅ **1.4.x:** Cadastro e Gerenciamento de Usuários.
+- ✅ **1.5.x:** Cadastro de Tarefas, Categorias, Prioridades, Prazos e Status.
+- ✅ **1.6.x:** Controle de Prazos e Lembretes (Implementados via Dashboard).
+- ✅ **1.7.x:** Registro de Tempo e Indicadores de Produtividade.
+- ✅ **1.8.x:** Relatórios de Cumprimento de Prazos e Estatísticas.
+- 🕒 **Próximos passos:** Testes de aceitação (1.9.x), Manual do Usuário (1.11.x).
 
-Modais: edição, consulta detalhada e confirmação de exclusão.
+---
 
-Container de toasts para notificações.
+## 👥 Autores
 
-Organização do script.js
-Persistência: localStorage (taskflow_usuarios_v1, taskflow_sessao_v1, taskflow_seed_v1).
+| Nome | Função | Contato |
+| :--- | :--- | :--- |
+| **Hugo Renato Alonso Camargo Penteado** | Desenvolvimento | hugo.camargo@aluno.ifsp.edu.br |
+| **José Gabriel Secundino Branco** | Líder Técnico e Desenvolvimento | josesantistabranco@gmail.com |
+| **Matheus Queiroz Ribeiro Moraes** | Gestor e Desenvolvimento | queiroz.matheus@aluno.ifsp.edu.br |
 
-Seeds: administrador padrão criado automaticamente na primeira execução.
-
-Validações: nome, e-mail, data de nascimento, senha, confirmação e selects.
-
-Sessão: login, logout, guarda por perfil e persistência entre recarregamentos.
-
-Navegação: função central trocarView() com regras de acesso.
-
-🧰 Tecnologias Utilizadas
-Camada	Tecnologia
-Estrutura	HTML5
-Estilização	CSS3 + Bootstrap 5.3
-Lógica	JavaScript (ES6+) puro, sem frameworks
-Persistência	localStorage do navegador
-Ícones	Emojis nativos (sem dependência externa)
-🗺️ Roadmap
-Funcionalidades planejadas para as próximas entregas:
-
-□ Módulo de cadastro de tarefas
-□ Organização por categorias e projetos
-□ Definição de prioridades e prazos
-□ Gerenciamento de status das tarefas
-□ Lembretes e notificações de vencimento
-□ Registro de tempo dedicado às tarefas
-□ Indicadores de produtividade
-□ Relatórios de cumprimento de prazos
-□ Testes de aceitação com usuários
-□ Manual do usuário e documentação técnica
-🔒 Observações sobre Segurança
-Este projeto é um protótipo acadêmico e utiliza localStorage para simular a persistência de dados no lado do cliente. Em um ambiente de produção, recomenda-se:
-
-Migrar a persistência para um banco de dados real (ex.: SQLite, PostgreSQL).
-
-Implementar autenticação via servidor com JWT ou sessões seguras.
-
-Fazer o hash das senhas no servidor com bcrypt ou argon2.
-
-Trafegar todas as requisições via HTTPS.
-
-Adicionar rate limiting contra ataques de força bruta.
-
-Implementar recuperação de senha por e-mail.
-
-Nunca versionar senhas, tokens ou chaves de API no repositório — utilize variáveis de ambiente (.env) e adicione-as ao .gitignore.
-
-🤝 Contribuindo
-Contribuições são bem-vindas! Para colaborar:
-
-Faça um fork do projeto.
-
-Crie uma branch para sua feature:
-
-bash
-git checkout -b feature/minha-feature
-Faça commit das suas alterações:
-
-bash
-git commit -m "feat: adiciona minha feature"
-Envie para o remote:
-
-bash
-git push origin feature/minha-feature
-Abra um Pull Request.
-
-Padrão de commits
-Este projeto segue a convenção Conventional Commits:
-
-feat: — nova funcionalidade
-
-fix: — correção de bug
-
-docs: — alterações na documentação
-
-style: — formatação (sem mudança de lógica)
-
-refactor: — refatoração de código
-
-chore: — tarefas de manutenção
-
-👥 Autores
-Nome	Função	Contato
-Hugo Renato Alonso Camargo Penteado	Desenvolvimento	hugo.camargo@aluno.ifsp.edu.br
-José Gabriel Secundino Branco	Líder Técnico e Desenvolvimento	josesantistabranco@gmail.com
-Matheus Queiroz Ribeiro Moraes	Gestor e Desenvolvimento	queiroz.matheus@aluno.ifsp.edu.br
-🙏 Agradecimentos
-Bootstrap pela biblioteca de componentes.
-
-A todos os usuários testadores que contribuíram com feedback durante o desenvolvimento.
-
-<p align="center"> Feito com 💙 para organizar o seu dia a dia. </p>
+<p align="center">Feito com 💙 para organizar o seu dia a dia.</p>
