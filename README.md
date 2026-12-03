@@ -1,7 +1,3 @@
-Aqui está o `README.md` completamente atualizado para refletir a nova arquitetura full-stack (Vercel + Turso + SQLite), a implementação dos módulos de tarefas, relatórios, o uso do Bcrypt e as instruções corretas para rodar e fazer o deploy do projeto.
-
-***
-
 # 📋 TaskFlow — Sistema de Gestão de Tarefas
 
 O **TaskFlow** é um sistema web completo para organização de tarefas e gestão de usuários. Desenvolvido como projeto acadêmico, o sistema evoluiu de um protótipo front-end para uma aplicação full-stack com banco de dados relacional em nuvem e criptografia real de senhas.
