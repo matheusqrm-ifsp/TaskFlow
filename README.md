@@ -129,5 +129,6 @@ TaskFlow/
 | **Hugo Renato Alonso Camargo Penteado** | Desenvolvimento | hugo.camargo@aluno.ifsp.edu.br |
 | **José Gabriel Secundino Branco** | Líder Técnico e Desenvolvimento | josesantistabranco@gmail.com |
 | **Matheus Queiroz Ribeiro Moraes** | Gestor e Desenvolvimento | queiroz.matheus@aluno.ifsp.edu.br |
+| **Murilo Gaban** | Desenvolvimento | murilo.gaban@aluno.ifsp.edu.br |
 
 <p align="center">Feito com 💙 para organizar o seu dia a dia.</p>
